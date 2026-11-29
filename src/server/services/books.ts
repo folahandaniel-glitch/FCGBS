@@ -37,11 +37,15 @@ export async function manuscriptFromDocx(bytes: Buffer) {
     if (level) return `${"#".repeat(Number(level[1] ?? 1))} ${text.replace(/\n/g, " ")}`;
     return /<w:numPr>/.test(p) ? `- ${text.replace(/\n/g, " ")}` : text.replace(/\n/g, "\n\n");
   }).filter(Boolean).join("\n\n").replace(/^(- .*)\n\n(?=- )/gm, "$1\n");
-  // a manuscript typed without heading styles still has its chapter lines in capitals
-  if (!/^# /m.test(text)) text = text.replace(/^(CHAPTER [A-Z0-9-]+|INTRODUCTION|FOREWORD|PREFACE|DEDICATION|CONCLUSION|APPENDIX [A-Z]\b.*)$/gm, "# $1");
-  // anything before the first chapter heading is the title page, which the website draws itself
+  return tidyChapters(text);
+}
+
+/** Finds chapter lines typed without heading styles, and drops a short title page. Real text is never thrown away. */
+export function tidyChapters(text: string) {
+  if ((text.match(/^# /gm)?.length ?? 0) < 3) text = text.replace(/^(CHAPTER [A-Z0-9-]+\b.*|MODULE \d+\b.*|PART [A-Z0-9]+\b.*|INTRODUCTION|FOREWORD|PREFACE|DEDICATION|CONCLUSION|APPENDIX [A-Z]\b.*)$/gm, "# $1");
+  // the website draws the title page itself, but only something as short as a title page may be dropped
   const first = text.search(/^# /m);
-  return first > 0 ? text.slice(first) : text;
+  return first > 0 && text.slice(0, first).split(/\s+/).filter(Boolean).length <= 80 ? text.slice(first) : text;
 }
 
 /** King James text for a reference, used to correct quotations on upload. */
