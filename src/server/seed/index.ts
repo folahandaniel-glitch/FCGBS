@@ -1,3 +1,4 @@
+import { DEFAULT_HOW_TO_BUY, describeBook } from "../../core/books";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { ALL_PERMISSIONS, SYSTEM_ROLES } from "@/core/permissions";
 import { ADMISSION_BY_LEVEL, ALL_COURSES, ASSESSMENT_NOTE, DEPARTMENTS, GRADUATION_BY_LEVEL, LEVELS, PROGRAMMES, RECOGNITION_NOTE } from "@/content/programmes";
@@ -20,7 +21,21 @@ import * as s from "../db/schema";
  * sample questions, programmes, the first academic session, policies, FAQs and library listings.
  * Safe to run on every deploy. Contains NO people, students, results or demo accounts.
  */
+/** Books already uploaded: write any missing description, and (once) put in the ministry's payment instructions. */
+export async function backfillBooks(db: DB) {
+  const [done] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookPayment2026")).limit(1);
+  for (const b of await db.select({ id: s.books.id, manuscript: s.books.manuscript, description: s.books.description, howToBuy: s.books.howToBuy }).from(s.books)) {
+    const set: { description?: string; howToBuy?: string } = {};
+    const description = b.description?.trim() ? "" : describeBook(b.manuscript);
+    if (description) set.description = description;
+    if (!done || !b.howToBuy?.trim()) set.howToBuy = DEFAULT_HOW_TO_BUY;
+    if (Object.keys(set).length) await db.update(s.books).set(set).where(eq(s.books.id, b.id));
+  }
+  await db.insert(s.settings).values({ key: "bookPayment2026", value: true }).onConflictDoNothing();
+}
+
 export async function seedStructure(db: DB) {
+  await backfillBooks(db);
   // ---- roles & permissions
   for (const r of SYSTEM_ROLES) {
     const [row] = await db

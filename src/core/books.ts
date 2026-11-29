@@ -3,6 +3,9 @@ import { CODE_ALPHABET } from "./access-engine";
 
 export const BOOK_CODE_PREFIX = "BK";
 
+/** Filled in for every book that has none; the Super Admin can change it per book in the BackEnd. */
+export const DEFAULT_HOW_TO_BUY = "Pay to Opay: 8067578112 (Banjo Folahan Daniel) and send your receipt to 08067578112 via WhatsApp.";
+
 /** BK-XXXX-XXXX-XXXX from an unbiased-enough random byte source. */
 export function formatBookCode(bytes: number[]) {
   const chars = bytes.slice(0, 12).map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
@@ -31,10 +34,36 @@ export function splitChapters(manuscript: string): Chapter[] {
 
 export const joinChapters = (chapters: Chapter[]) => chapters.filter((c) => c.title.trim() || c.body.trim()).map((c) => `# ${c.title.trim() || "Untitled"}\n\n${c.body.trim()}`).join("\n\n");
 
+/** The chapter a reader should meet first: the preface or introduction, never the dedication or the contents list. */
+function openingChapter(chapters: Chapter[]) {
+  return chapters.find((c) => /^(preface|foreword|introduction)\b/i.test(c.title) && c.body)
+    ?? chapters.find((c) => !/^(dedication|contents|table of contents|acknowledge?ments?|about)\b/i.test(c.title) && c.body)
+    ?? chapters[0];
+}
+
+/** A description for the shop, taken from the book's own opening words and chapter titles. Nothing is invented. */
+export function describeBook(manuscript: string): string {
+  const chapters = splitChapters(manuscript);
+  if (!chapters.length) return "";
+  const paragraphs = openingChapter(chapters).body.split(/\n+/).map((l) => l.replace(/\*\*/g, "").replace(/\[\d+\]/g, "").trim())
+    .filter((l) => l.length >= 60 && !/^([#\-*>"“—]|\d+\.)/.test(l));
+  const sentences = paragraphs.join(" ").match(/[^.!?]+[.!?]+["”']?\s*/g) ?? [];
+  let intro = "";
+  for (const s of sentences) {
+    if (intro && (intro + s).split(/\s+/).length > 70) break;
+    intro += s;
+  }
+  const topics = chapters.map((c) => c.title.replace(/^(chapter|module|part)\s+\w+\s*[:—–-]\s*/i, "").replace(/^\d+\.\s*/, "").trim())
+    .filter((t) => t && !/^(preface|foreword|introduction|dedication|contents|conclusion|bibliography|further reading|appendix|about|a closing|a prayer|notes)/i.test(t));
+  const inside = topics.length ? `Inside: ${topics.slice(0, 6).join("; ")}${topics.length > 6 ? "; and more" : ""}.` : "";
+  return [intro.trim(), inside].filter(Boolean).join("\n\n");
+}
+
 /** The free sample shown to everyone: the opening of the first chapter, never more than a small part of the book. */
 export function previewOf(manuscript: string, maxWords = 400): Chapter | null {
-  const first = splitChapters(manuscript)[0];
-  if (!first) return null;
+  const chapters = splitChapters(manuscript);
+  if (!chapters.length) return null;
+  const first = openingChapter(chapters);
   const total = manuscript.split(/\s+/).length;
   const limit = Math.max(40, Math.min(maxWords, Math.floor(total * 0.1)));
   const out: string[] = [];

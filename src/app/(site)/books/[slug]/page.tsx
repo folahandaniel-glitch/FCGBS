@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/site/blocks";
 import { ActionForm, SubmitButton } from "@/components/ui/form";
-import { previewOf, splitChapters } from "@/core/books";
+import { DEFAULT_HOW_TO_BUY, previewOf, splitChapters } from "@/core/books";
 import { Markdown } from "@/components/markdown";
 import { getSession } from "@/server/http";
 import { bookBySlug, ownership } from "@/server/services/books";
@@ -62,7 +62,7 @@ export default async function BookPage({ params }: Props) {
             <>
               <div className="rounded-3xl bg-gradient-to-br from-gold-50 to-white p-5 shadow-card ring-1 ring-gold-400/40">
                 <h2 className="font-extrabold text-navy-800">How to buy{b.price ? ` · ${b.price}` : ""}</h2>
-                <p className="mt-2 whitespace-pre-line text-sm">{b.howToBuy || "Contact the ministry on 08067578112 to pay and receive your code."}</p>
+                <p className="mt-2 whitespace-pre-line text-sm">{b.howToBuy || DEFAULT_HOW_TO_BUY}</p>
               </div>
               <div className="rounded-3xl bg-white p-5 shadow-card ring-1 ring-line">
                 <h2 className="mb-2 font-extrabold text-navy-800">I have a code</h2>

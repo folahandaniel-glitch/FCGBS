@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Confirm, Do } from "@/components/admin/row-actions";
 import { ActionForm, SubmitButton } from "@/components/ui/form";
 import { Badge, Card, CardHeader, inputClass, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
-import { splitChapters } from "@/core/books";
+import { Markdown } from "@/components/markdown";
+import { previewOf, splitChapters } from "@/core/books";
 import { requireStaffPage } from "@/server/http";
 import { bookById, codesFor, openQuotes } from "@/server/services/books";
 import { downloadToggleAction, generateCodesAction, revokeCodeAction } from "../actions";
@@ -18,6 +19,7 @@ export default async function AdminBook({ params, searchParams }: { params: Prom
   const chapters = splitChapters(b.manuscript);
   const done = (await searchParams).done;
   const quotes = openQuotes(b.manuscript);
+  const preview = previewOf(b.manuscript);
   return (
     <>
       <PageHeader title={b.title} breadcrumbs={[{ href: "/admin/books", label: "Books" }, { label: b.title }]} description={`${chapters.length} chapters · ${codes.filter((c) => c.status === "USED").length} sold · ${codes.filter((c) => c.status === "UNUSED").length} unused codes`}
@@ -30,6 +32,13 @@ export default async function AdminBook({ params, searchParams }: { params: Prom
         </details>
       )}
       <Card className="p-5"><BookForm book={b} /></Card>
+
+      {preview && (
+        <Card className="mt-6">
+          <CardHeader title="Free preview" description="Made automatically from the opening of the book. This is all that people without a code can read." />
+          <div className="p-5"><h3 className="mb-2 font-display text-lg font-bold text-navy-800">{preview.title}</h3><Markdown source={preview.body} /></div>
+        </Card>
+      )}
 
       <Card className="mt-6">
         <CardHeader title="Purchase codes" description="Create a code after a buyer has paid. Each code works once, for this book only." />
