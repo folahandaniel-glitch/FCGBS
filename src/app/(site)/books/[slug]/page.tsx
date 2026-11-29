@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/site/blocks";
 import { ActionForm, SubmitButton } from "@/components/ui/form";
-import { splitChapters } from "@/core/books";
+import { previewOf, splitChapters } from "@/core/books";
+import { Markdown } from "@/components/markdown";
 import { getSession } from "@/server/http";
 import { bookBySlug, ownership } from "@/server/services/books";
 import { redeemAction } from "../actions";
@@ -25,12 +26,21 @@ export default async function BookPage({ params }: Props) {
   const owned = user ? await ownership(user.id, b.id) : null;
   const chapters = splitChapters(b.manuscript);
   const canRead = admin || Boolean(owned);
+  const preview = canRead ? null : previewOf(b.manuscript);
   return (
     <>
       <Hero eyebrow={b.status === "PUBLISHED" ? "Book" : "Draft preview (only you can see this)"} title={b.title}>{b.subtitle}<span className="mt-2 block text-sm">by {b.author}</span></Hero>
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
           {b.description && <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-line"><p className="whitespace-pre-line leading-relaxed">{b.description}</p></div>}
+          {preview && (
+            <div className="select-none rounded-3xl bg-white p-6 shadow-card ring-1 ring-line">
+              <p className="text-xs font-bold uppercase tracking-wide text-gold-600">Free preview</p>
+              <h2 className="mb-3 mt-1 font-display text-xl font-bold text-navy-800">{preview.title}</h2>
+              <Markdown source={preview.body} />
+              <p className="mt-4 rounded-xl bg-gold-50 p-3 text-sm font-semibold text-navy-800">This is only the beginning. Enter your purchase code to read the complete book.</p>
+            </div>
+          )}
           <div className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-line">
             <h2 className="mb-3 font-display text-xl font-bold text-navy-800">Contents</h2>
             <ol className="list-none space-y-1 text-sm">{chapters.map((c, i) => <li key={i}>{canRead ? <Link href={`/books/${b.slug}/read?ch=${i + 1}`} className="text-royal-700 hover:underline">{c.title}</Link> : c.title}</li>)}</ol>

@@ -28,3 +28,22 @@ export function splitChapters(manuscript: string): Chapter[] {
   }
   return out.map((c) => ({ title: c.title, body: c.body.trim() })).filter((c) => c.title || c.body);
 }
+
+export const joinChapters = (chapters: Chapter[]) => chapters.filter((c) => c.title.trim() || c.body.trim()).map((c) => `# ${c.title.trim() || "Untitled"}\n\n${c.body.trim()}`).join("\n\n");
+
+/** The free sample shown to everyone: the opening of the first chapter, never more than a small part of the book. */
+export function previewOf(manuscript: string, maxWords = 400): Chapter | null {
+  const first = splitChapters(manuscript)[0];
+  if (!first) return null;
+  const total = manuscript.split(/\s+/).length;
+  const limit = Math.max(40, Math.min(maxWords, Math.floor(total * 0.1)));
+  const out: string[] = [];
+  let count = 0;
+  for (const line of first.body.split("\n")) {
+    const words = line.split(/\s+/).filter(Boolean);
+    if (count + words.length > limit) { if (limit - count > 10) out.push(words.slice(0, limit - count).join(" ") + " …"); break; }
+    out.push(line);
+    count += words.length;
+  }
+  return { title: first.title, body: out.join("\n").trim() };
+}

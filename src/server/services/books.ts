@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import JSZip from "jszip";
-import { formatBookCode, normaliseBookCode, splitChapters } from "@/core/books";
+import { formatBookCode, joinChapters, normaliseBookCode, splitChapters, type Chapter } from "@/core/books";
+import { polish } from "@/core/manuscript";
+import { resolveRef } from "./bible";
 import { getDb } from "../db";
 import * as s from "../db/schema";
 import { audit, securityEvent, type Actor, type ReqCtx } from "../audit";
@@ -37,6 +39,12 @@ export async function manuscriptFromDocx(bytes: Buffer) {
   const first = text.search(/^# /m);
   return first > 0 ? text.slice(first) : text;
 }
+
+/** King James text for a reference, used to correct quotations on upload. */
+const kjvLookup = (ref: string) => resolveRef(ref, "kjv")?.verses.map((v) => v.text).join(" ") || null;
+export const polishManuscript = (markdown: string) => polish(markdown, kjvLookup);
+/** Quotations that still differ from the King James text, for the author to check. */
+export const openQuotes = (markdown: string) => polish(markdown, kjvLookup).report.quotesUnresolved;
 
 export interface BookInput { title: string; subtitle?: string; author: string; description?: string; price?: string; howToBuy?: string; manuscript?: string; coverAssetId?: string; published: boolean }
 
@@ -134,4 +142,21 @@ export async function revokeBookCode(actor: Actor, codeId: string, ctx: ReqCtx) 
   superOnly(actor);
   await getDb().update(s.bookCodes).set({ status: "REVOKED", downloadAllowed: false }).where(eq(s.bookCodes.id, codeId));
   await audit({ actor, action: "book.code_revoked", entityType: "book_code", entityId: codeId }, ctx);
+}
+
+/** Edit one chapter in the BackEnd: change it, add a new one after it, or remove it. */
+export async function editChapter(actor: Actor, bookId: string, index: number, change: { title: string; body: string; mode: "save" | "add" | "delete" }, ctx: ReqCtx) {
+  superOnly(actor);
+  const book = await bookById(bookId);
+  if (!book) throw new AppError("NOT_FOUND", "Book not found.");
+  const chapters: Chapter[] = splitChapters(book.manuscript);
+  if (index < 0 || (index >= chapters.length && change.mode !== "add")) throw new AppError("VALIDATION", "That chapter no longer exists. Reload the page.");
+  // a "# " line typed inside a chapter would silently start another one
+  const body = change.body.replace(/\r/g, "").replace(/^# /gm, "## ");
+  if (change.mode === "delete") chapters.splice(index, 1);
+  else if (change.mode === "add") chapters.splice(index + 1, 0, { title: "New chapter", body: "Write here." });
+  else chapters[index] = { title: change.title.replace(/\n/g, " ").trim() || "Untitled", body };
+  if (!chapters.length) throw new AppError("RULE_VIOLATION", "A book needs at least one chapter.");
+  await getDb().update(s.books).set({ manuscript: joinChapters(chapters), updatedAt: new Date() }).where(eq(s.books.id, bookId));
+  await audit({ actor, action: `book.chapter_${change.mode}`, entityType: "book", entityId: bookId, summary: `${book.title}: ${change.title.slice(0, 80)}` }, ctx);
 }

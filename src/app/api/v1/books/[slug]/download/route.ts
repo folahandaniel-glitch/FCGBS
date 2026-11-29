@@ -4,7 +4,8 @@ import { audit } from "@/server/audit";
 import { getBrand } from "@/server/brand";
 import { rateLimit } from "@/server/rate-limit";
 import { bookBySlug, ownership } from "@/server/services/books";
-import { exportDoc, EXPORT_TYPES } from "@/server/services/export";
+import { bookDocx, bookPdf } from "@/server/services/book-export";
+import { EXPORT_TYPES } from "@/server/services/export";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,8 @@ export const GET = api<{ slug: string }>({ auth: "any", access: false }, async (
   const format = req.nextUrl.searchParams.get("format") === "docx" ? "docx" : "pdf";
   await rateLimit("export", actor.id, ctx);
   const brand = await getBrand();
-  const body = book.manuscript.replace(/\r/g, "").replace(/^# /gm, "## ");
-  const bytes = await exportDoc({ title: book.title, subtitle: book.subtitle ?? undefined, kicker: `by ${book.author}`, body, school: brand.name, note: `Licensed copy for ${actor.name}. © ${book.author}. Not for redistribution.` }, format);
+  const copy = { title: book.title, subtitle: book.subtitle, author: book.author, manuscript: book.manuscript, school: brand.name, licensee: actor.name };
+  const bytes = await (format === "pdf" ? bookPdf(copy) : bookDocx(copy));
   await audit({ actor, action: "book.downloaded", entityType: "book", entityId: book.id, summary: `${book.title} (${format})` }, ctx);
   return new Response(new Uint8Array(bytes), { headers: { "content-type": EXPORT_TYPES[format].mime, "content-disposition": `attachment; filename="${book.slug}.${EXPORT_TYPES[format].ext}"`, "cache-control": "private, no-store" } });
 });

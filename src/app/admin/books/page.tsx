@@ -5,6 +5,7 @@ import { requireStaffPage } from "@/server/http";
 import { allBooks } from "@/server/services/books";
 import { publishAllBooksAction } from "./actions";
 import { BookForm } from "./book-form";
+import { BulkUpload } from "./bulk-upload";
 
 export default async function AdminBooks() {
   await requireStaffPage("super.accounts");
@@ -22,6 +23,7 @@ export default async function AdminBooks() {
           </tbody></Table>
         )}
       </Card>
+      <Card className="mt-6"><CardHeader title="Upload several books at once" description="Each file is cleaned and corrected automatically and saved as a draft." /><div className="p-5"><BulkUpload /></div></Card>
       <Card className="mt-6"><CardHeader title="Add a book" /><div className="p-5"><BookForm book={{}} /></div></Card>
     </>
   );

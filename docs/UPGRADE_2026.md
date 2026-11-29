@@ -59,3 +59,10 @@ CSS only (no extra images or downloads): colourful page background, rotating sec
 
 - **Books** (`/books`, Admin > Books & codes, Super Admin only): upload a manuscript (Word "Heading 1" = chapter, or Markdown), approve it for sale, create one-time codes (BK-XXXX-XXXX-XXXX) per book. A code binds the book to one account; buyers read online with their name on each page; PDF/Word download is off unless switched on per buyer; codes can be revoked. Payment happens outside the site. Migration 0008. Book text lives only in the database, never in the repository.
 - **Approve all**: content lists (records In review or Approved; drafts untouched), enrolment requests, examination question bank, results (review/approve only, never publish) and books. Each uses the same permission and separation-of-duty checks as single approval.
+
+## Bookstore: automatic edit, chapter editor, previews, branded downloads
+
+- Every upload (single or several at once) removes AI-assistant remarks, emoji, contact lines and repeats, tidies headings, and corrects quotations carrying a reference to the King James text; what cannot be corrected safely is listed on the book's admin page (`src/core/manuscript.ts`).
+- Super Admin edits any book chapter by chapter (Books > Edit & codes > Edit the text).
+- Visitors and non-buyers see a short preview and the contents; only a buyer with a code (or a Super Admin) reads the whole book.
+- PDF and Word downloads (when allowed) carry the FCGBS logo and name in the header, a footer with the buyer's name and page number, and a watermark on every page.

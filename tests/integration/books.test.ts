@@ -3,8 +3,10 @@ import { eq } from "drizzle-orm";
 import { freshDb } from "../support/db";
 import { seedStructure } from "@/server/seed";
 import { registerApplicant } from "@/server/services/auth";
-import { codesFor, generateBookCodes, myBookIds, ownership, publishedBooks, redeemBookCode, revokeBookCode, saveBook, setDownloadAllowed } from "@/server/services/books";
-import { splitChapters } from "@/core/books";
+import { bookById, codesFor, editChapter, generateBookCodes, myBookIds, ownership, polishManuscript, publishedBooks, redeemBookCode, revokeBookCode, saveBook, setDownloadAllowed } from "@/server/services/books";
+import { bookDocx, bookPdf } from "@/server/services/book-export";
+import JSZip from "jszip";
+import { previewOf, splitChapters } from "@/core/books";
 import { getDb } from "@/server/db";
 import * as s from "@/server/db/schema";
 import type { Actor } from "@/server/audit";
@@ -58,4 +60,31 @@ it("one code unlocks one book once; downloads stay off until allowed", async () 
   expect((await ownership(one.id, bookA))!.download).toBe(true);
   await revokeBookCode(admin, row.id, ctx);
   expect(await ownership(one.id, bookA)).toBeNull();
+});
+
+it("uploads are corrected, chapters are editable, previews are partial and downloads are branded", async () => {
+  const messy = "# CHAPTER ONE\n\n" + "Opening words about grace. ".repeat(60) + "\n\n\"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.\" (John 3:16, NIV)\n\nShall I continue to Chapter Two?\n\n# CHAPTER TWO\n\nThe secret ending of the book.";
+  const done = polishManuscript(messy);
+  expect(done.report.aiRemoved.length).toBe(1);
+  expect(done.report.quotesCorrected).toBe(1);
+  expect(done.text).toContain("only begotten Son");
+
+  const id = await saveBook(admin, null, { title: "Third Book", author: "Author", manuscript: done.text, published: true }, ctx);
+  await editChapter(admin, id, 1, { title: "The End", body: "Rewritten by the author.\n# not a new chapter", mode: "save" }, ctx);
+  const book = (await bookById(id))!;
+  expect(splitChapters(book.manuscript).map((c) => c.title)).toEqual(["Chapter One", "The End"]);
+  await expect(editChapter(one, id, 0, { title: "x", body: "y", mode: "save" }, ctx)).rejects.toThrow(/Super Admin/);
+
+  const preview = previewOf(book.manuscript)!;
+  expect(preview.body.split(/\s+/).length).toBeLessThanOrEqual(45);
+  expect(preview.body).not.toContain("Rewritten by the author");
+
+  const copy = { title: book.title, author: book.author, manuscript: book.manuscript, school: "Fodan Christian Global Bible School", licensee: "Ada Tester" };
+  const pdf = await bookPdf(copy);
+  expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+  const zip = await JSZip.loadAsync(await bookDocx(copy));
+  const header = await zip.file("word/header1.xml")!.async("string");
+  expect(header).toContain("Fodan Christian Global Bible School");
+  expect(header).toContain("behindDoc=\"1\"");
+  expect(await zip.file("word/footer1.xml")!.async("string")).toContain("Ada Tester");
 });

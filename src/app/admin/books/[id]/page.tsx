@@ -5,21 +5,30 @@ import { ActionForm, SubmitButton } from "@/components/ui/form";
 import { Badge, Card, CardHeader, inputClass, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui/primitives";
 import { splitChapters } from "@/core/books";
 import { requireStaffPage } from "@/server/http";
-import { bookById, codesFor } from "@/server/services/books";
+import { bookById, codesFor, openQuotes } from "@/server/services/books";
 import { downloadToggleAction, generateCodesAction, revokeCodeAction } from "../actions";
 import { BookForm } from "../book-form";
 
-export default async function AdminBook({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminBook({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string }> }) {
   const sess = await requireStaffPage("super.accounts");
   const { id } = await params;
   const b = /^[0-9a-f-]{36}$/i.test(id) ? await bookById(id) : null;
   if (!b) notFound();
   const codes = await codesFor(sess.actor, b.id);
   const chapters = splitChapters(b.manuscript);
+  const done = (await searchParams).done;
+  const quotes = openQuotes(b.manuscript);
   return (
     <>
       <PageHeader title={b.title} breadcrumbs={[{ href: "/admin/books", label: "Books" }, { label: b.title }]} description={`${chapters.length} chapters · ${codes.filter((c) => c.status === "USED").length} sold · ${codes.filter((c) => c.status === "UNUSED").length} unused codes`}
-        actions={<Link href={`/books/${b.slug}`} className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-line">Preview the book</Link>} />
+        actions={<><Link href={`/admin/books/${b.id}/edit`} className="rounded-xl bg-gradient-to-r from-royal-600 to-violet-600 px-4 py-2 text-sm font-bold text-white">Edit the text</Link><Link href={`/books/${b.slug}`} className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-line">Preview the book</Link></>} />
+      {done && <p className="mb-4 rounded-xl bg-success-50 p-3 text-sm font-semibold text-success-600">Automatic edit: {done.slice(0, 300)}</p>}
+      {quotes.length > 0 && (
+        <details className="mb-4 rounded-xl bg-warn-50 p-3 text-sm text-warn-600">
+          <summary className="cursor-pointer font-bold">{quotes.length} quotation(s) still differ from the King James text — check before selling</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">{quotes.slice(0, 80).map((q, i) => <li key={i}>{q}</li>)}</ul>
+        </details>
+      )}
       <Card className="p-5"><BookForm book={b} /></Card>
 
       <Card className="mt-6">
