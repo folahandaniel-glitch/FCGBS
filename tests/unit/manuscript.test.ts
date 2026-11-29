@@ -44,3 +44,28 @@ describe("quotation correction", () => {
     expect(polish("# A\ntext", lookup).report.quotesCorrected).toBe(0);
   });
 });
+
+describe("chat transcripts pasted into a manuscript", () => {
+  const pasted = [
+    "# Chapter Two", "", "The covenant received must become the covenant transmitted.", "",
+    "Next chapter will develop one of the most powerful themes in your book.", "",
+    "# Chapter Three Reopening the Wells", "", "This chapter will explore", "", "• the symbolism of wells", "",
+    "Yes, Surepal.", "", "# Chapter Three", "", "Isaac digged again the wells of water.", "", "Yed",
+  ].join("\n");
+  it("removes the replies, promises and previews but keeps the book", () => {
+    const { text } = cleanText(pasted);
+    expect(text).not.toMatch(/Surepal|Yed|Next chapter|This chapter will|symbolism|Reopening/);
+    expect(text).toContain("covenant transmitted.");
+    expect(text).toContain("Isaac digged again");
+    expect(text.match(/^# /gm)?.length).toBe(2);
+  });
+  it("leaves an ordinary book's chapter signposts alone", () => {
+    const { text } = cleanText("# One\n\nThe next chapter will examine the covenant in detail.");
+    expect(text).toContain("The next chapter will examine");
+  });
+});
+
+it("keeps a Bible quotation the author repeats", () => {
+  const verse = '“For we wrestle not against flesh and blood, but against principalities, against powers.”';
+  expect(cleanText(["# One", "", verse, "", "# Two", "", verse].join("\n")).text.split("wrestle not").length).toBe(3);
+});
