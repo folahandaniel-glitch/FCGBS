@@ -27,14 +27,18 @@ export async function manuscriptFromDocx(bytes: Buffer) {
   const xml = await zip?.file("word/document.xml")?.async("string");
   if (!xml) throw new AppError("VALIDATION", "That file is not a readable Word document.");
   const decode = (t: string) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
-  const text = xml.split(/<\/w:p>/).map((p) => {
-    const text = decode((p.match(/<w:t(?: [^>]*)?>[^<]*<\/w:t>|<w:tab\/>/g) ?? []).map((t) => (t === "<w:tab/>" ? " " : t.replace(/<[^>]+>/g, ""))).join("")).trim();
+  let text = xml.split(/<\/w:p>/).map((p) => {
+    // a line break inside a paragraph must not glue two words together
+    const parts = (p.match(/<w:t(?: [^>]*)?>[^<]*<\/w:t>|<w:tab\/>|<w:br(?: [^>]*)?\/>/g) ?? []).map((t) => (t === "<w:tab/>" ? " " : t.startsWith("<w:br") ? "\n" : t.replace(/<[^>]+>/g, "")));
+    const text = decode(parts.join("")).split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
     if (!text) return "";
     const style = /<w:pStyle w:val="([^"]+)"/.exec(p)?.[1] ?? "";
     const level = /^(?:heading|titre|title)\s*([123])?$/i.exec(style);
-    if (level) return `${"#".repeat(Number(level[1] ?? 1))} ${text}`;
-    return /<w:numPr>/.test(p) ? `- ${text}` : text;
+    if (level) return `${"#".repeat(Number(level[1] ?? 1))} ${text.replace(/\n/g, " ")}`;
+    return /<w:numPr>/.test(p) ? `- ${text.replace(/\n/g, " ")}` : text.replace(/\n/g, "\n\n");
   }).filter(Boolean).join("\n\n").replace(/^(- .*)\n\n(?=- )/gm, "$1\n");
+  // a manuscript typed without heading styles still has its chapter lines in capitals
+  if (!/^# /m.test(text)) text = text.replace(/^(CHAPTER [A-Z0-9-]+|INTRODUCTION|FOREWORD|PREFACE|DEDICATION|CONCLUSION|APPENDIX [A-Z]\b.*)$/gm, "# $1");
   // anything before the first chapter heading is the title page, which the website draws itself
   const first = text.search(/^# /m);
   return first > 0 ? text.slice(first) : text;
