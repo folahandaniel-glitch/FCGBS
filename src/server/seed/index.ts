@@ -24,7 +24,7 @@ import * as s from "../db/schema";
 /** Books already uploaded: write any missing description, and (once) put in the ministry's payment instructions. */
 export async function backfillBooks(db: DB) {
   const [done] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookPayment2026")).limit(1);
-  const [priced] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookPrice2500")).limit(1);
+  const [priced] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookPrice2500b")).limit(1);
   for (const b of await db.select({ id: s.books.id, price: s.books.price, manuscript: s.books.manuscript, description: s.books.description, howToBuy: s.books.howToBuy }).from(s.books)) {
     const set: { description?: string; howToBuy?: string; price?: string } = {};
     // once: every book at the owner's new price; afterwards only an empty price box is filled
@@ -35,7 +35,7 @@ export async function backfillBooks(db: DB) {
     if (Object.keys(set).length) await db.update(s.books).set(set).where(eq(s.books.id, b.id));
   }
   await db.insert(s.settings).values({ key: "bookPayment2026", value: true }).onConflictDoNothing();
-  await db.insert(s.settings).values({ key: "bookPrice2500", value: true }).onConflictDoNothing();
+  await db.insert(s.settings).values({ key: "bookPrice2500b", value: true }).onConflictDoNothing();
 }
 
 /** Working copies that were uploaded under their file names, beside the finished book. */

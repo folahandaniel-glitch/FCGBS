@@ -11,7 +11,7 @@ afterAll(async () => { await close?.(); });
 
 it("reprices every existing book once, then keeps the owner's own price", async () => {
   const db = getDb();
-  await db.delete(s.settings).where(eq(s.settings.key, "bookPrice2500"));
+  await db.delete(s.settings).where(eq(s.settings.key, "bookPrice2500b"));
   const [{ id }] = await db.insert(s.books).values({ slug: "priced", title: "Spiritual Warfare", author: "A", manuscript: "# One\n\nText.", price: "₦5,000" }).returning({ id: s.books.id });
   const price = async () => (await db.select({ p: s.books.price }).from(s.books).where(eq(s.books.id, id)))[0].p;
   await backfillBooks(db);
