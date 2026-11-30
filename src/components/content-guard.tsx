@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/ui/wording";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -14,6 +15,7 @@ const asElement = (n: EventTarget | Node | null) => (n instanceof Element ? n : 
  * download itself; this part covers the browser's own Print and Save commands. A screen can still be photographed.
  */
 export function ContentGuard() {
+  const tx = useTx();
   const pathname = usePathname();
   const [state, setState] = useState<{ allowed: boolean; name: string; contact: string }>({ allowed: false, name: "", contact: "08067578112" });
   const [notice, setNotice] = useState(false);
@@ -71,15 +73,15 @@ export function ContentGuard() {
       {/* shown only on paper, on every page */}
       <div className="print-mark" aria-hidden />
       {state.allowed && <style>{`@media print { @page { @bottom-left { content: "FCGBS · Printed for ${state.name.replace(/[^\p{L}\p{N} .'-]/gu, "")} · Not for redistribution"; font-size: 8pt; color: #55617f; } } }`}</style>}
-      <p className="print-denied" aria-hidden>Copying, printing and saving need a download code. Contact FCGBS on {state.contact} to get yours.</p>
+      <p className="print-denied" aria-hidden>{tx("Copying, printing and saving need a download code. Contact FCGBS on")}{" "}{state.contact}{" "}{tx("to get yours.")}</p>
       {notice && (
-        <div role="alertdialog" aria-label="Download code needed" className="no-print fixed inset-0 z-[100] grid place-items-center bg-navy-900/60 p-4">
+        <div role="alertdialog" aria-label={tx("Download code needed")} className="no-print fixed inset-0 z-[100] grid place-items-center bg-navy-900/60 p-4">
           <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-lift">
-            <h2 className="font-display text-xl font-bold text-navy-800">Download code needed</h2>
-            <p className="mt-2 text-sm">Copy, Download, Print and Save work only with a download code. Contact the ministry on <strong>{state.contact}</strong>, then enter the code on the Access page.</p>
+            <h2 className="font-display text-xl font-bold text-navy-800">{tx("Download code needed")}</h2>
+            <p className="mt-2 text-sm">{tx("Copy, Download, Print and Save work only with a download code. Contact the ministry on")}{" "}<strong>{state.contact}</strong>{tx(", then enter the code on the Access page.")}</p>
             <div className="mt-4 flex justify-center gap-3">
-              <a href="/access" className="rounded-xl bg-navy-800 px-4 py-2 text-sm font-bold text-white">Enter my code</a>
-              <button type="button" onClick={() => setNotice(false)} className="rounded-xl px-4 py-2 text-sm font-bold ring-1 ring-line">Close</button>
+              <a href="/access" className="rounded-xl bg-navy-800 px-4 py-2 text-sm font-bold text-white">{tx("Enter my code")}</a>
+              <button type="button" onClick={() => setNotice(false)} className="rounded-xl px-4 py-2 text-sm font-bold ring-1 ring-line">{tx("Close")}</button>
             </div>
           </div>
         </div>

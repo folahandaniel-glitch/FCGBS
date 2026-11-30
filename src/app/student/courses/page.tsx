@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import { Badge, Card, CardHeader, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { Confirm } from "@/components/admin/row-actions";
@@ -8,9 +9,10 @@ import { availableOfferings, learnerContext, myRegistrations } from "@/server/se
 import { dropCourseAction } from "../actions";
 
 export default async function CoursesPage() {
+  const tx = await getWording("Student portal");
   const sess = await requireLearnerPage();
   const lc = await learnerContext(sess.user.id);
-  if (!lc?.primary) return <EmptyState title="Start here: open your courses" description="Your access code is active and opens every course. Open a programme, or open all courses and study in any order." action={<Link className="rounded-xl bg-navy-800 px-5 py-2.5 text-sm font-bold text-white" href="/student/courses/start">Open my courses</Link>} />;
+  if (!lc?.primary) return <EmptyState title={tx("Start here: open your courses")} description={tx("Your access code is active and opens every course. Open a programme, or open all courses and study in any order.")} action={<Link className="rounded-xl bg-navy-800 px-5 py-2.5 text-sm font-bold text-white" href="/student/courses/start">{tx("Open my courses")}</Link>} />;
   const regs = await myRegistrations(lc.primary.e.id);
   const cfg = await getSetting("academic");
   const self = await getSetting("selfService");
@@ -20,27 +22,27 @@ export default async function CoursesPage() {
   const open = lc.term && (!lc.term.registrationOpens || today >= lc.term.registrationOpens) && (!lc.term.registrationCloses || today <= lc.term.registrationCloses);
   return (
     <>
-      <PageHeader title="My courses" description={`${lc.primary.programme}${lc.term ? ` · ${lc.term.name}` : ""}`} />
+      <PageHeader title={tx("My courses")} description={`${lc.primary.programme}${lc.term ? ` · ${lc.term.name}` : ""}`} />
       <Card>
-        <CardHeader title="Registered courses" />
-        {regs.length === 0 ? <EmptyState title="No courses registered yet." /> : (
-          <Table><thead><tr><Th>Code</Th><Th>Course</Th><Th>Term</Th><Th>Credits</Th><Th>Status</Th><Th /></tr></thead><tbody>
+        <CardHeader title={tx("Registered courses")} />
+        {regs.length === 0 ? <EmptyState title={tx("No courses registered yet.")} /> : (
+          <Table><thead><tr><Th>{tx("Code")}</Th><Th>{tx("Course")}</Th><Th>{tx("Term")}</Th><Th>{tx("Credits")}</Th><Th>{tx("Status")}</Th><Th /></tr></thead><tbody>
             {regs.map((r) => (
-              <tr key={r.regId}><Td className="font-mono text-xs">{r.code}</Td><Td>{r.offeringId ? <Link className="font-semibold text-royal-700 hover:underline" href={`/student/courses/${r.offeringId}`}>{r.title}</Link> : r.title}</Td><Td>{r.term ?? "—"}</Td><Td>{r.credits}</Td><Td>{r.source !== "REGISTERED" ? <Badge tone="gold">{r.source.toLowerCase()}</Badge> : r.resultStatus === "PUBLISHED" || r.resultStatus === "LOCKED" ? <Badge tone="green">{r.grade}</Badge> : <Badge tone="blue">In progress</Badge>}</Td>
-                <Td>{(!r.resultStatus || r.resultStatus === "DRAFT") && r.source === "REGISTERED" && <Confirm label="Drop" title={`Drop ${r.code}?`} variant="danger-outline" run={async () => { "use server"; return dropCourseAction(r.regId); }} />}</Td></tr>
+              <tr key={r.regId}><Td className="font-mono text-xs">{r.code}</Td><Td>{r.offeringId ? <Link className="font-semibold text-royal-700 hover:underline" href={`/student/courses/${r.offeringId}`}>{r.title}</Link> : r.title}</Td><Td>{r.term ?? "—"}</Td><Td>{r.credits}</Td><Td>{r.source !== "REGISTERED" ? <Badge tone="gold">{r.source.toLowerCase()}</Badge> : r.resultStatus === "PUBLISHED" || r.resultStatus === "LOCKED" ? <Badge tone="green">{r.grade}</Badge> : <Badge tone="blue">{tx("In progress")}</Badge>}</Td>
+                <Td>{(!r.resultStatus || r.resultStatus === "DRAFT") && r.source === "REGISTERED" && <Confirm label={tx("Drop")} title={`Drop ${r.code}?`} variant="danger-outline" run={async () => { "use server"; return dropCourseAction(r.regId); }} />}</Td></tr>
             ))}
           </tbody></Table>
         )}
       </Card>
       {self.enabled && self.openAll && (
         <Link href="/student/courses/start" className="mt-6 block rounded-3xl bg-gradient-to-r from-gold-500 to-amber-600 p-5 text-white shadow-card transition hover:shadow-lift">
-          <p className="text-lg font-extrabold">Your access code opens every course</p>
-          <p className="mt-1 text-sm text-white/90">Open any programme, or all courses at once, and study in any order. Open more courses →</p>
+          <p className="text-lg font-extrabold">{tx("Your access code opens every course")}</p>
+          <p className="mt-1 text-sm text-white/90">{tx("Open any programme, or all courses at once, and study in any order. Open more courses →")}</p>
         </Link>
       )}
       <Card className="mt-6">
-        <CardHeader title="Register for courses" description={open ? `Maximum ${cfg.maxCreditsPerSemester} credits per semester. Prerequisites are checked automatically.` : "Registration is not open for this semester."} />
-        <div className="p-5">{offers.length === 0 ? <p className="text-sm text-muted">No further courses are open for your programme this semester.</p> : open ? <RegisterForm rows={offers} maxCredits={cfg.maxCreditsPerSemester} currentCredits={termCredits} /> : <p className="text-sm text-muted">Registration opens {lc.term?.registrationOpens} and closes {lc.term?.registrationCloses}.</p>}</div>
+        <CardHeader title={tx("Register for courses")} description={open ? `Maximum ${cfg.maxCreditsPerSemester} credits per semester. Prerequisites are checked automatically.` : "Registration is not open for this semester."} />
+        <div className="p-5">{offers.length === 0 ? <p className="text-sm text-muted">{tx("No further courses are open for your programme this semester.")}</p> : open ? <RegisterForm rows={offers} maxCredits={cfg.maxCreditsPerSemester} currentCredits={termCredits} /> : <p className="text-sm text-muted">{tx("Registration opens")}{" "}{lc.term?.registrationOpens}{" "}{tx("and closes")}{" "}{lc.term?.registrationCloses}.</p>}</div>
       </Card>
     </>
   );

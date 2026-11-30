@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/ui/wording";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
@@ -38,6 +39,7 @@ export function ActionForm({
   onSuccess?: (r: ActionResult) => void;
   showInlineError?: boolean;
 } & Omit<ComponentProps<"form">, "action" | "onSubmit">) {
+  const tx = useTx();
   const [state, formAction] = useActionState(action, null);
   const toast = useToast();
   const router = useRouter();
@@ -59,7 +61,7 @@ export function ActionForm({
       <form ref={ref} action={formAction} className={className} noValidate {...rest}>
         {state && !state.ok && showInlineError && (
           <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-danger-50 px-4 py-3 text-sm text-danger-600">
-            {state.error}
+            {tx(state.error)}
           </div>
         )}
         {children}
@@ -147,6 +149,7 @@ export function SelectField({
   placeholder,
   ...input
 }: { label: ReactNode; name: string; hint?: ReactNode; required?: boolean; className?: string; options: { value: string; label: string }[]; placeholder?: string } & Omit<ComponentProps<"select">, "name">) {
+  const tx = useTx();
   return (
     <Field label={label} name={name} hint={hint} required={required} className={className}>
       {(a) => (
@@ -154,7 +157,7 @@ export function SelectField({
           {placeholder !== undefined && <option value="">{placeholder}</option>}
           {options.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {tx(o.label)}
             </option>
           ))}
         </select>
@@ -220,6 +223,7 @@ export function PasswordField({
   context?: string[];
   onValueChange?: (v: string) => void;
 }) {
+  const tx = useTx();
   const [visible, setVisible] = useState(false);
   const [value, setValue] = useState("");
   const check = showStrength && value ? checkPassword(value, DEFAULT_PASSWORD_POLICY, context) : null;
@@ -264,17 +268,17 @@ export function PasswordField({
               <p className="mt-1 text-xs text-muted">
                 {check ? (
                   <>
-                    Strength: <strong className="text-navy-800">{check.label}</strong>
+                    {tx("Strength:")}{" "}<strong className="text-navy-800">{check.label}</strong>
                     {check.errors[0] && <span className="text-danger-600"> — {check.errors[0]}</span>}
                   </>
                 ) : (
-                  "At least 10 characters with letters, numbers and a symbol."
+                  tx("At least 10 characters with letters, numbers and a symbol.")
                 )}
               </p>
             </div>
           )}
-          {mismatch && <p className="mt-1 text-xs font-medium text-danger-600">Passwords do not match.</p>}
-          {matchWith !== undefined && value.length > 0 && !mismatch && <p className="mt-1 text-xs font-medium text-success-600">Passwords match.</p>}
+          {mismatch && <p className="mt-1 text-xs font-medium text-danger-600">{tx("Passwords do not match.")}</p>}
+          {matchWith !== undefined && value.length > 0 && !mismatch && <p className="mt-1 text-xs font-medium text-success-600">{tx("Passwords match.")}</p>}
         </div>
       )}
     </Field>
@@ -283,11 +287,12 @@ export function PasswordField({
 
 /** Pair of new-password + confirm fields sharing state. */
 export function NewPasswordPair({ name = "password", confirmName = "confirmPassword", label = "Password", context = [] }: { name?: string; confirmName?: string; label?: string; context?: string[] }) {
+  const tx = useTx();
   const [pw, setPw] = useState("");
   return (
     <>
       <PasswordField label={label} name={name} autoComplete="new-password" showStrength context={context} onValueChange={setPw} />
-      <PasswordField label="Confirm password" name={confirmName} autoComplete="new-password" matchWith={pw} />
+      <PasswordField label={tx("Confirm password")} name={confirmName} autoComplete="new-password" matchWith={pw} />
     </>
   );
 }

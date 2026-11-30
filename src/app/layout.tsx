@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { ServiceWorker } from "@/components/service-worker";
 import { getBrand } from "@/server/brand";
 import { getContent } from "@/server/services/content";
+import { WordingProvider } from "@/components/ui/wording";
 
 // One display face, one weight: the only web font downloaded. Body text uses the device's own font (fast, no data).
 const display = Playfair_Display({ subsets: ["latin"], weight: ["700"], variable: "--font-display-face", display: "swap", preload: false });
@@ -32,13 +33,17 @@ export const viewport: Viewport = { themeColor: "#0b2a5b", width: "device-width"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading the request makes pages dynamic so Next.js stamps the per-request CSP nonce on its scripts.
   await headers();
+  const overrides = Object.fromEntries(Object.values(await getContent("wording")).flatMap((group) => Object.entries(group)).filter(([original, chosen]) => original !== chosen));
   return (
     <html lang="en" className={display.variable}>
       <body className="min-h-dvh">
         <a href="#main" className="skip-link">Skip to main content</a>
-        <ToastProvider>{children}</ToastProvider>
+        <WordingProvider overrides={overrides}>
+          <ToastProvider>{children}</ToastProvider>
+          <ContentGuard />
+        </WordingProvider>
         <ServiceWorker />
-      <ContentGuard /></body>
+      </body>
     </html>
   );
 }

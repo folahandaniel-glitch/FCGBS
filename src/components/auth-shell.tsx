@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookOpen, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
@@ -17,6 +18,7 @@ const TONES: Record<Tone, { panel: string; blob1: string; blob2: string; heading
  * founder's picture (both editable under Admin → Logo & pictures). On phones the picture panel becomes a compact banner.
  */
 export async function AuthShell({ title, subtitle, children, wide, tone = "student" }: { title: string; subtitle?: string; children: ReactNode; wide?: boolean; tone?: Tone }) {
+  const tx = await getWording("Sign-in screens");
   const [b, founder] = await Promise.all([getBrand(), getContent("founder")]);
   const t = TONES[tone];
   const features = [
@@ -32,7 +34,7 @@ export async function AuthShell({ title, subtitle, children, wide, tone = "stude
         <div className={`pointer-events-none absolute -bottom-32 -right-24 size-96 rounded-full ${t.blob2} blur-3xl`} aria-hidden />
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:22px_22px]" aria-hidden />
         <div className="mx-auto flex max-w-xl flex-col gap-6 lg:h-full lg:justify-between lg:gap-8">
-          <Link href="/" aria-label="FCGBS home" className="flex items-center gap-3">
+          <Link href="/" aria-label={tx("FCGBS home")} className="flex items-center gap-3">
             <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white p-1.5 shadow-lift lg:size-20"><Logo src={b.logoUrl} alt={`${b.name} logo`} className="size-full" priority /></span>
             <span><span className="block text-xl font-extrabold tracking-wide lg:text-2xl">{b.shortName}</span><span className="block text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-gold-300 lg:text-xs">{b.name}</span></span>
           </Link>
@@ -43,14 +45,14 @@ export async function AuthShell({ title, subtitle, children, wide, tone = "stude
               <figcaption className="mt-2 hidden text-sm lg:block"><strong className="block text-gold-300">{founder.name}</strong><span className="text-white/75">{founder.role}</span></figcaption>
             </figure>
             <div>
-              <h2 className="font-display text-xl font-bold leading-tight sm:text-2xl lg:text-4xl">{t.heading}</h2>
-              <p className="mt-2 hidden max-w-md text-white/80 lg:block">Study the Word, be formed in character and equipped for faithful ministry and a life of Kingdom enterprise.</p>
+              <h2 className="font-display text-xl font-bold leading-tight sm:text-2xl lg:text-4xl">{tx(t.heading)}</h2>
+              <p className="mt-2 hidden max-w-md text-white/80 lg:block">{tx("Study the Word, be formed in character and equipped for faithful ministry and a life of Kingdom enterprise.")}</p>
               <p className="mt-1 text-xs text-white/75 lg:hidden">{founder.name} · {founder.role}</p>
             </div>
           </div>
 
           <ul className="hidden gap-2 lg:grid lg:grid-cols-2">
-            {features.map((f) => <li key={f.text} className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white backdrop-blur"><span className="text-gold-300">{f.icon}</span>{f.text}</li>)}
+            {features.map((f) => <li key={f.text} className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white backdrop-blur"><span className="text-gold-300">{f.icon}</span>{tx(f.text)}</li>)}
           </ul>
           <p className="hidden border-l-4 border-gold-400 pl-3 text-sm italic text-white/80 lg:block">“{b.motto}” <span className="not-italic text-gold-300">— {b.mottoRef}</span></p>
         </div>
@@ -64,7 +66,7 @@ export async function AuthShell({ title, subtitle, children, wide, tone = "stude
             {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
             <div className="mt-6">{children}</div>
           </div>
-          <p className="mt-4 text-center text-xs text-muted">{b.name} · <Link href="/" className="font-semibold text-royal-700 underline">Back to website</Link> · <Link href="/bible" className="font-semibold text-royal-700 underline">Read the Bible</Link></p>
+          <p className="mt-4 text-center text-xs text-muted">{b.name} · <Link href="/" className="font-semibold text-royal-700 underline">{tx("Back to website")}</Link> · <Link href="/bible" className="font-semibold text-royal-700 underline">{tx("Read the Bible")}</Link></p>
         </div>
       </main>
     </div>

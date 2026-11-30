@@ -406,7 +406,7 @@ export const CONTENT_DEFAULTS = {
 export type ContentKey = keyof typeof CONTENT_DEFAULTS;
 
 export const CONTENT_LABELS: Record<ContentKey, { label: string; group: string; help: string }> = {
-  wording: { label: "Page wording", group: "Pages", help: "Headings, buttons, form labels and short lines on the public pages, grouped by page." },
+  wording: { label: "Page wording", group: "Pages", help: "Headings, buttons, form labels, menu names and messages on the public pages, sign-in screens, student portal and pop-ups, grouped by place." },
   icons: { label: "Illustrative icons", group: "Site-wide", help: "Which picture books, courses and studies get, chosen by words in the title." },
   ministryLinks: { label: "Ministry links", group: "Site-wide", help: "The Fodan Portal and Fodan Gospel Outreach buttons in the menu and footer." },
   partner: { label: "Partners & sponsors", group: "Site-wide", help: "The Partner With Us page, its projects, giving details (add official accounts here) and the homepage partnership banner." },

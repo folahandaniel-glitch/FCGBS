@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/ui/wording";
 import { CheckCircle2, AlertTriangle, Info, X } from "lucide-react";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
@@ -14,6 +15,7 @@ const Ctx = createContext<(tone: ToastTone, message: string) => void>(() => {});
 export const useToast = () => useContext(Ctx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const tx = useTx();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const push = useCallback((tone: ToastTone, message: string) => {
     const id = Date.now() + Math.random();
@@ -37,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             ) : (
               <Info className="mt-0.5 size-5 shrink-0 text-royal-600" aria-hidden />
             )}
-            <p className="flex-1 text-ink">{t.message}</p>
+            <p className="flex-1 text-ink">{tx(t.message)}</p>
             <button type="button" aria-label="Dismiss" className="text-muted hover:text-ink" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}>
               <X className="size-4" />
             </button>

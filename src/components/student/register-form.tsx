@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/ui/wording";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { registerCoursesAction } from "@/app/student/actions";
@@ -9,6 +10,7 @@ import { useToast } from "../ui/toast";
 export interface OfferRow { offeringId: string; code: string; title: string; credits: number; kind: string; year: number; semester: number }
 
 export function RegisterForm({ rows, maxCredits, currentCredits }: { rows: OfferRow[]; maxCredits: number; currentCredits: number }) {
+  const tx = useTx();
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [pending, start] = useTransition();
   const toast = useToast();
@@ -28,8 +30,8 @@ export function RegisterForm({ rows, maxCredits, currentCredits }: { rows: Offer
         ))}
       </ul>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">Selected: <strong>{total}</strong> credits · this semester so far {currentCredits} / max {maxCredits}</p>
-        <button className={buttonClass("primary")} disabled={pending || sel.size === 0} onClick={() => start(async () => { const r = await registerCoursesAction([...sel]); if (r.ok) { toast("success", "Courses registered."); setSel(new Set()); router.refresh(); } else toast("error", r.error); })}>Register selected courses</button>
+        <p className="text-sm text-muted">{tx("Selected:")}{" "}<strong>{total}</strong>{" "}{tx("credits · this semester so far")}{" "}{currentCredits} / max {maxCredits}</p>
+        <button className={buttonClass("primary")} disabled={pending || sel.size === 0} onClick={() => start(async () => { const r = await registerCoursesAction([...sel]); if (r.ok) { toast("success", "Courses registered."); setSel(new Set()); router.refresh(); } else toast("error", r.error); })}>{tx("Register selected courses")}</button>
       </div>
     </div>
   );

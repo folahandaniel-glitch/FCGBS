@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import { KeyRound, BookText, ScrollText, BookOpen, Award, Bell, ClipboardCheck, Cpu, FlaskConical, GraduationCap, HeartHandshake, Home, Landmark, LibraryBig, Sprout, UserRound, FileText, MessagesSquare } from "lucide-react";
 import { AppShell, type NavGroup } from "@/components/shell/app-shell";
@@ -8,6 +9,7 @@ import { getAccessState } from "@/server/services/access";
 import { logoutAction } from "../(auth)/actions";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
+  const tx = await getWording("Student portal");
   // Password-change and security pages must stay reachable while a change is forced, so the layout allows them.
   const s = await requireLearnerPage({ allowPasswordChange: true });
   const [brand, unread, access] = await Promise.all([getBrand(), unreadCount(s.user.id), getAccessState(s.user.id, s.user.userType)]);
@@ -41,8 +43,8 @@ export default async function StudentLayout({ children }: { children: React.Reac
     <div className="border-b border-amber-200 bg-gradient-to-r from-amber-50 to-gold-50 px-4 py-2.5 text-sm text-warn-600 sm:px-6">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1">
         <KeyRound className="size-4 shrink-0" aria-hidden />
-        <span className="font-semibold">{access.status === "NONE" ? "Enter your access code to unlock the Bible Hub, Teachings, courses and every learning feature." : access.message}</span>
-        <Link href="/student#activate" className="font-bold underline underline-offset-2">Enter access code</Link>
+        <span className="font-semibold">{access.status === "NONE" ? tx("Enter your access code to unlock the Bible Hub, Teachings, courses and every learning feature.") : access.message}</span>
+        <Link href="/student#activate" className="font-bold underline underline-offset-2">{tx("Enter access code")}</Link>
       </div>
     </div>
   ) : null;

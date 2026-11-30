@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/ui/wording";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
@@ -9,6 +10,7 @@ import { useToast } from "./toast";
 
 /** Accessible modal built on <dialog> (focus trap + Esc handled natively). */
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
+  const tx = useTx();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -25,7 +27,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
         <h2 className="text-base font-bold text-navy-800">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-muted hover:bg-slate-100 hover:text-ink">
+        <button type="button" onClick={onClose} aria-label={tx("Close")} className="rounded-lg p-1 text-muted hover:bg-slate-100 hover:text-ink">
           <X className="size-5" />
         </button>
       </div>
@@ -71,6 +73,7 @@ export function ConfirmAction({
   onDone?: (r: ActionResult) => void;
   className?: string;
 }) {
+  const tx = useTx();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [extraVal, setExtraVal] = useState(extra?.defaultValue ?? "");
@@ -90,7 +93,7 @@ export function ConfirmAction({
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-warn-50 text-warn-600">
               <AlertTriangle className="size-5" aria-hidden />
             </span>
-            <div className="text-sm text-muted">{description ?? "Please confirm this action."}</div>
+            <div className="text-sm text-muted">{description ?? tx("Please confirm this action.")}</div>
           </div>
           {extra && (
             <label className="block text-sm font-semibold text-navy-800">
@@ -106,12 +109,12 @@ export function ConfirmAction({
           )}
           {error && (
             <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-600">
-              {error}
+              {tx(error)}
             </p>
           )}
           <div className="flex justify-end gap-2">
             <button type="button" className={buttonClass("secondary")} onClick={() => setOpen(false)}>
-              Cancel
+              {tx("Cancel")}
             </button>
             <button
               type="button"
@@ -169,6 +172,7 @@ export function ActionButton({ children, run, variant = "secondary", size = "sm"
 
 /** Shows a secret (temporary password, codes) exactly once with copy support. */
 export function RevealOnce({ title, values, note }: { title: string; values: string[]; note?: string }) {
+  const tx = useTx();
   const [copied, setCopied] = useState(false);
   return (
     <div className="rounded-xl border border-gold-400/40 bg-gold-50 p-4">
@@ -189,7 +193,7 @@ export function RevealOnce({ title, values, note }: { title: string; values: str
           setCopied(true);
         }}
       >
-        {copied ? "Copied" : "Copy all"}
+        {copied ? tx("Copied") : tx("Copy all")}
       </button>
     </div>
   );

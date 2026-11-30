@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import { Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { Do } from "@/components/admin/row-actions";
@@ -6,14 +7,15 @@ import { listNotifications } from "@/server/services/notifications";
 import { markNotificationsReadAction } from "../actions";
 
 export default async function NotificationsPage() {
+  const tx = await getWording("Student portal");
   const s = await requireLearnerPage();
   const items = await listNotifications(s.user.id);
   return (
     <>
-      <PageHeader title="Notifications" actions={<Do label="Mark all as read" run={markNotificationsReadAction} />} />
+      <PageHeader title={tx("Notifications")} actions={<Do label={tx("Mark all as read")} run={markNotificationsReadAction} />} />
       <Card>
         {items.length === 0 ? (
-          <EmptyState title="You are all caught up." />
+          <EmptyState title={tx("You are all caught up.")} />
         ) : (
           <ul className="divide-y divide-line">
             {items.map((n) => (
