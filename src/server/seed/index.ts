@@ -1,4 +1,4 @@
-import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, onePerBook } from "../../core/books";
+import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, onePerBook, seriesTitle } from "../../core/books";
 import { and, eq, inArray, sql, ne } from "drizzle-orm";
 import { ALL_PERMISSIONS, SYSTEM_ROLES } from "@/core/permissions";
 import { ADMISSION_BY_LEVEL, ALL_COURSES, ASSESSMENT_NOTE, DEPARTMENTS, GRADUATION_BY_LEVEL, LEVELS, PROGRAMMES, RECOGNITION_NOTE } from "@/content/programmes";
@@ -53,8 +53,18 @@ export async function retireDuplicateBooks(db: DB) {
   }
 }
 
+/** Volumes uploaded before the series was named "Part 1" take the new name, on the cover and inside. */
+export async function nameSpiritualWarfarePart1(db: DB) {
+  for (const b of await db.select({ id: s.books.id, title: s.books.title, manuscript: s.books.manuscript }).from(s.books)) {
+    const title = seriesTitle(b.title);
+    if (title === b.title) continue;
+    await db.update(s.books).set({ title, manuscript: b.manuscript.replace(/^Volume (\d+): /m, "Part 1, Volume $1: ") }).where(eq(s.books.id, b.id));
+  }
+}
+
 export async function seedStructure(db: DB) {
   await backfillBooks(db);
+  await nameSpiritualWarfarePart1(db);
   await retireDuplicateBooks(db);
   // ---- roles & permissions
   for (const r of SYSTEM_ROLES) {

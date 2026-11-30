@@ -14,8 +14,10 @@ const WORKING_COPIES: Record<string, string> = {
   theology: "Theology, Church Management and Administration",
   theologysource: "Theology, Church Management and Administration",
 };
+/** The first Spiritual Warfare series is "Part 1"; the author is writing Part 2. */
+export const seriesTitle = (title: string) => title.replace(/^\s*spiritual[ -]warfare[ -]volume[ -](\d+)\s*[-–:]?\s*/i, "Spiritual Warfare Part 1, Volume $1 - ");
 /** Which book a title stands for. */
-export const bookKey = (title: string) => titleKey(WORKING_COPIES[titleKey(title)] ?? title);
+export const bookKey = (title: string) => titleKey(WORKING_COPIES[titleKey(title)] ?? seriesTitle(title));
 
 /** Alphabetical, ignoring capitals, with Volume 2 before Volume 10. */
 export const byTitle = (a: { title: string }, b: { title: string }) => a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true });
