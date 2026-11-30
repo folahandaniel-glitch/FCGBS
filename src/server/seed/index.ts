@@ -1,4 +1,4 @@
-import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook } from "../../core/books";
+import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, titleKey } from "../../core/books";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { ALL_PERMISSIONS, SYSTEM_ROLES } from "@/core/permissions";
 import { ADMISSION_BY_LEVEL, ALL_COURSES, ASSESSMENT_NOTE, DEPARTMENTS, GRADUATION_BY_LEVEL, LEVELS, PROGRAMMES, RECOGNITION_NOTE } from "@/content/programmes";
@@ -38,8 +38,45 @@ export async function backfillBooks(db: DB) {
   await db.insert(s.settings).values({ key: "bookPrice2500", value: true }).onConflictDoNothing();
 }
 
+/** Working copies that were uploaded under their file names, beside the finished book. */
+const WORKING_COPIES: Record<string, string> = {
+  mandatory: "The Mandatory Resources of Kingdom Advancement",
+  theology: "Theology, Church Management and Administration",
+  theologysource: "Theology, Church Management and Administration",
+};
+
+/**
+ * Once: where a book is listed more than once, keep one on sale and hide the rest as drafts. Nothing is deleted, and codes
+ * move to the copy that stays, so no buyer loses a book.
+ */
+export async function retireDuplicateBooks(db: DB) {
+  const [done] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookDuplicates2026")).limit(1);
+  if (done) return;
+  const books = await db.select({ id: s.books.id, title: s.books.title, createdAt: s.books.createdAt }).from(s.books).where(eq(s.books.status, "PUBLISHED"));
+  const present = new Set(books.map((b) => titleKey(b.title)));
+  const groups = new Map<string, typeof books>();
+  for (const b of books) {
+    const own = titleKey(b.title);
+    const full = WORKING_COPIES[own];
+    const key = full && present.has(titleKey(full)) ? titleKey(full) : own;
+    groups.set(key, [...(groups.get(key) ?? []), b]);
+  }
+  for (const [key, copies] of groups) {
+    if (copies.length < 2) continue;
+    // the finished book carries the full, spaced title; between two of those, the newer upload
+    const score = (b: (typeof books)[number]) => (titleKey(b.title) === key ? 2 : 0) + (b.title.includes(" ") ? 1 : 0);
+    const [keep, ...spare] = [...copies].sort((a, b) => score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime());
+    for (const b of spare) {
+      await db.update(s.bookCodes).set({ bookId: keep.id }).where(eq(s.bookCodes.bookId, b.id));
+      await db.update(s.books).set({ status: "DRAFT" }).where(eq(s.books.id, b.id));
+    }
+  }
+  await db.insert(s.settings).values({ key: "bookDuplicates2026", value: true }).onConflictDoNothing();
+}
+
 export async function seedStructure(db: DB) {
   await backfillBooks(db);
+  await retireDuplicateBooks(db);
   // ---- roles & permissions
   for (const r of SYSTEM_ROLES) {
     const [row] = await db

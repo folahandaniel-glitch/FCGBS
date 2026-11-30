@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import JSZip from "jszip";
-import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, type Chapter } from "@/core/books";
+import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, titleKey, type Chapter } from "@/core/books";
 import { polish } from "@/core/manuscript";
 import { resolveRef } from "./bible";
 import { getDb } from "../db";
@@ -67,6 +67,10 @@ export async function saveBook(actor: Actor, id: string | null, input: BookInput
   if (id && !old) throw new AppError("NOT_FOUND", "Book not found.");
   const manuscript = input.manuscript?.trim() || old?.manuscript || "";
   if (input.published && splitChapters(manuscript).length === 0) throw new AppError("RULE_VIOLATION", "Upload the manuscript before publishing.");
+  // one book, one listing: no second book under the same title, and never two of them on sale
+  const twin = (await db.select({ id: s.books.id, title: s.books.title, status: s.books.status }).from(s.books))
+    .find((b) => b.id !== id && titleKey(b.title) === titleKey(input.title) && (!id || (input.published && b.status === "PUBLISHED")));
+  if (twin) throw new AppError("CONFLICT", `"${twin.title}" is already in the bookstore. Open that book and upload the new file there.`);
   // an empty description is written for the owner; an untouched automatic one is rewritten when the manuscript changes
   const typed = input.description?.trim().replace(/\r/g, "") ?? "";
   const stale = Boolean(old && old.manuscript !== manuscript && typed === describeBook(old.manuscript));
