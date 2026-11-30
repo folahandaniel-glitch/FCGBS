@@ -69,8 +69,9 @@ export function AccessCard({ initial, contact, note }: { initial: AccessState; c
           <div className="flex items-center gap-2.5"><CalendarClock className="size-4 text-gold-600" aria-hidden /><div><p className="text-xs text-muted">Expires</p><p className="font-semibold text-navy-800">{fmt(state.expiresAt)}</p></div></div>
         </div>
       )}
-      {!active && (
+      {(!active || !state.features.includes("DOWNLOADS")) && (
         <div className="border-t border-line bg-surface px-5 py-4">
+          {active && <p className="mb-2 text-sm font-semibold text-navy-800">Want to download, print or save? Enter your download code here.</p>}
           <ActivateForm compact onDone={sync} />
           <p className="mt-3 text-xs text-muted">{note}{contact && <> Contact: <strong className="text-navy-800">{contact}</strong>.</>}</p>
         </div>
