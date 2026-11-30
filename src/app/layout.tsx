@@ -1,3 +1,4 @@
+import { ContentGuard } from "@/components/content-guard";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Playfair_Display } from "next/font/google";
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="skip-link">Skip to main content</a>
         <ToastProvider>{children}</ToastProvider>
         <ServiceWorker />
-      </body>
+      <ContentGuard /></body>
     </html>
   );
 }

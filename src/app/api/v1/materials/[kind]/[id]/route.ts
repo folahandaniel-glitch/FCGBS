@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { can } from "@/core/permissions";
 import { AppError } from "@/server/errors";
 import { api, getSession } from "@/server/http";
-import { requireFeature } from "@/server/services/access";
+import { requireFeature, requireSave } from "@/server/services/access";
 import { getBrand } from "@/server/brand";
 import { getDb } from "@/server/db";
 import * as s from "@/server/db/schema";
@@ -27,6 +27,7 @@ export const GET = api<{ kind: string; id: string }>({ auth: "none" }, async ({ 
   const gated = await getSession();
   if (!gated || gated.mfaPending) throw new AppError("UNAUTHENTICATED", "Please sign in and enter your access code.");
   await requireFeature(gated.user.id, params.kind === "lesson" ? "COURSES" : params.kind === "question" ? "QUESTIONS" : "TEACHINGS", gated.user.userType);
+  await requireSave(gated.user.id, gated.user.userType);
   const brand = await getBrand();
   let doc: ExportDoc;
   if (params.kind === "teaching") {
@@ -51,7 +52,7 @@ export const GET = api<{ kind: string; id: string }>({ auth: "none" }, async ({ 
     const [course] = await getDb().select({ code: s.courses.code, title: s.courses.title }).from(s.courses).where(eq(s.courses.id, lesson.courseId));
     doc = { title: lesson.title, subtitle: lesson.summary ?? undefined, kicker: course ? `${course.code} · ${course.title}` : undefined, body: lesson.body ?? "", school: brand.name, note: "Course material of FCGBS. Scripture quotations are from the King James Version (public domain) unless stated." };
   } else throw new AppError("NOT_FOUND", "Not found.");
-  const buf = await exportDoc(doc, format);
+  const buf = await exportDoc({ ...doc, licensee: `${gated.user.firstName} ${gated.user.lastName}` }, format);
   const type = EXPORT_TYPES[format];
-  return new Response(new Uint8Array(buf), { headers: { "Content-Type": type.mime, "Content-Disposition": `attachment; filename="${slugify(doc.title)}.${type.ext}"`, "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff" } });
+  return new Response(new Uint8Array(buf), { headers: { "Content-Type": type.mime, "Content-Disposition": `attachment; filename="${slugify(doc.title)}.${type.ext}"`, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
 });

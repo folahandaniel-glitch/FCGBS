@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import JSZip from "jszip";
-import { DEFAULT_HOW_TO_BUY, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, type Chapter } from "@/core/books";
+import { DEFAULT_HOW_TO_BUY, defaultPrice, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, type Chapter } from "@/core/books";
 import { polish } from "@/core/manuscript";
 import { resolveRef } from "./bible";
 import { getDb } from "../db";
@@ -27,7 +27,7 @@ export async function manuscriptFromDocx(bytes: Buffer) {
   const xml = await zip?.file("word/document.xml")?.async("string");
   if (!xml) throw new AppError("VALIDATION", "That file is not a readable Word document.");
   const decode = (t: string) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
-  let text = xml.split(/<\/w:p>/).map((p) => {
+  const text = xml.split(/<\/w:p>/).map((p) => {
     // a line break inside a paragraph must not glue two words together
     const parts = (p.match(/<w:t(?: [^>]*)?>[^<]*<\/w:t>|<w:tab\/>|<w:br(?: [^>]*)?\/>/g) ?? []).map((t) => (t === "<w:tab/>" ? " " : t.startsWith("<w:br") ? "\n" : t.replace(/<[^>]+>/g, "")));
     const text = decode(parts.join("")).split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
@@ -71,7 +71,7 @@ export async function saveBook(actor: Actor, id: string | null, input: BookInput
   const typed = input.description?.trim().replace(/\r/g, "") ?? "";
   const stale = Boolean(old && old.manuscript !== manuscript && typed === describeBook(old.manuscript));
   const description = !typed || stale ? describeBook(manuscript) : typed;
-  const values = { title: input.title.trim(), subtitle: input.subtitle?.trim() || null, author: input.author.trim(), description: description || null, price: input.price?.trim() || null, howToBuy: input.howToBuy?.trim() || DEFAULT_HOW_TO_BUY, manuscript, coverAssetId: input.coverAssetId || old?.coverAssetId || null, status: input.published ? ("PUBLISHED" as const) : ("DRAFT" as const), updatedAt: new Date() };
+  const values = { title: input.title.trim(), subtitle: input.subtitle?.trim() || null, author: input.author.trim(), description: description || null, price: input.price?.trim() || defaultPrice(input.title), howToBuy: input.howToBuy?.trim() || DEFAULT_HOW_TO_BUY, manuscript, coverAssetId: input.coverAssetId || old?.coverAssetId || null, status: input.published ? ("PUBLISHED" as const) : ("DRAFT" as const), updatedAt: new Date() };
   let savedId = id;
   if (old) await db.update(s.books).set(values).where(eq(s.books.id, old.id));
   else {

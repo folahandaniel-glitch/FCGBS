@@ -2,7 +2,7 @@ import { and, desc, eq, gt, ilike, inArray, lte, or, sql, type SQL } from "drizz
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { adjustExpiry, computeExpiry, DAY_MS, effectiveStatus, formatCode, isPlausibleCode, normaliseCode, remaining, type EffectiveAccess } from "@/core/access-engine";
-import { FEATURE_DENIED, FEATURE_KEYS, featuresOfCode, sanitiseFeatures, type Feature } from "@/core/features";
+import { FEATURE_DENIED, FEATURE_KEYS, featuresOfCode, isAddOnCode, sanitiseFeatures, type Feature } from "@/core/features";
 import { getDb } from "../db";
 import { accessCodes, accessExtensions, accessPeriods, users } from "../db/schema";
 import { audit, securityEvent, type Actor, type ReqCtx } from "../audit";
@@ -79,7 +79,10 @@ export async function activateCode(actor: Pick<Actor, "id" | "userType">, rawCod
 
     const live = await tx.select().from(accessPeriods).where(and(eq(accessPeriods.userId, actor.id), eq(accessPeriods.status, "ACTIVE"))).for("update");
     const stillActive = live.filter((p) => p.currentExpiresAt > now);
-    if (stillActive.length > 0 && !cfg.allowMultipleActive) return { error: "HAS_ACTIVE" as const, until: stillActive[0].currentExpiresAt };
+    // a download code is an add-on: it neither needs study access to end first nor blocks a study code later
+    const held = stillActive.length ? await tx.select({ id: accessCodes.id, features: accessCodes.features }).from(accessCodes).where(inArray(accessCodes.id, stillActive.map((p) => p.codeId))) : [];
+    const studying = stillActive.filter((p) => !isAddOnCode(held.find((h) => h.id === p.codeId)?.features ?? null));
+    if (!isAddOnCode(code.features) && studying.length > 0 && !cfg.allowMultipleActive) return { error: "HAS_ACTIVE" as const, until: studying[0].currentExpiresAt };
     for (const p of live.filter((x) => x.currentExpiresAt <= now)) { // close out lapsed periods so status stays truthful
       await tx.update(accessPeriods).set({ status: "EXPIRED", updatedAt: now }).where(eq(accessPeriods.id, p.id));
       await tx.update(accessCodes).set({ status: "EXPIRED", statusChangedAt: now }).where(eq(accessCodes.id, p.codeId));
@@ -106,7 +109,8 @@ export async function activateCode(actor: Pick<Actor, "id" | "userType">, rawCod
   }
   const p = result.period;
   // Easy enrolment: an applicant who holds a code becomes a student straight away (formal admission still works for programmes needing it).
-  if (actor.userType === "APPLICANT") await ensureStudent(actor.id);
+  const [used] = await getDb().select({ features: accessCodes.features }).from(accessCodes).where(eq(accessCodes.id, p.codeId));
+  if (actor.userType === "APPLICANT" && !isAddOnCode(used?.features ?? null)) await ensureStudent(actor.id);
   await notifyUser({ userId: actor.id, category: "ACCESS", title: "Access activated", body: `Your access is active for ${p.durationDays} days, until ${fmtDate(p.currentExpiresAt)}.`, link: "/student" });
   return p;
 }
@@ -157,8 +161,16 @@ export const allows = (s: AccessState, f: Feature) => s.status === "STAFF" || (s
 /** Throws unless the person holds valid access (staff are exempt). */
 export async function requireActiveAccess(userId: string, userType?: string) {
   const s = await getAccessState(userId, userType);
-  if (s.status === "STAFF" || s.status === "ACTIVE") return s;
+  // a download code on its own opens no study material
+  if (s.status === "STAFF" || (s.status === "ACTIVE" && s.features.some((f) => f !== "DOWNLOADS"))) return s;
   throw new AppError(s.status === "NONE" ? "ACCESS_REQUIRED" : "ACCESS_EXPIRED", s.message ?? NEED_ACCESS_CODE_MESSAGE);
+}
+
+export const SAVE_DENIED = "Download, Print and Save need a download code. Contact the ministry on 08067578112 to get yours.";
+/** Staff, and people holding a live download code. */
+export const maySave = async (userId: string, userType?: string) => allows(await getAccessState(userId, userType), "DOWNLOADS");
+export async function requireSave(userId: string, userType?: string) {
+  if (!(await maySave(userId, userType))) throw new AppError("ACCESS_REQUIRED", SAVE_DENIED);
 }
 
 /** Server-side gate for one feature. Hiding a menu item is never enough. */

@@ -15,13 +15,17 @@ export const FEATURES = {
   RESEARCH: { label: "Research", group: "Learning", description: "Research projects and capstone." },
   HUBS: { label: "Technology Hub & Kingdom Enterprise", group: "Learning", description: "Digital skills and financial-independence pathways." },
   COMMUNITY: { label: "Community", group: "Community", description: "Moderated student and ministry discussion." },
+  DOWNLOADS: { label: "Download, Print & Save", group: "Records", description: "Download, print or save study materials, books you own and sermons. Ask the ministry for this code; study codes do not include it." },
 } as const;
 
 export type Feature = keyof typeof FEATURES;
 export const FEATURE_KEYS = Object.keys(FEATURES) as Feature[];
 
 /** What a code opens when no features were chosen for it. */
-export const STANDARD_FEATURES: Feature[] = FEATURE_KEYS;
+/** Saving copies is never part of a standard code: it has to be ticked on purpose. */
+export const STANDARD_FEATURES: Feature[] = FEATURE_KEYS.filter((f) => f !== "DOWNLOADS");
+/** A code that only switches saving on sits alongside a person's study access. */
+export const isAddOnCode = (features: string[] | null) => features?.length === 1 && features[0] === "DOWNLOADS";
 
 export const featuresOfCode = (code: { features: string[] | null }): Feature[] => (code.features ? FEATURE_KEYS.filter((f) => code.features!.includes(f)) : STANDARD_FEATURES);
 export const sanitiseFeatures = (keys: unknown): Feature[] | null => (Array.isArray(keys) ? FEATURE_KEYS.filter((f) => keys.includes(f)) : null);

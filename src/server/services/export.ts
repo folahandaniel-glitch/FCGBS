@@ -1,7 +1,8 @@
 import "server-only";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
-import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, LevelFormat, PageNumber, Packer, Paragraph, TextRun } from "docx";
+import { AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, HorizontalPositionAlign, HorizontalPositionRelativeFrom, ImageRun, VerticalPositionAlign, VerticalPositionRelativeFrom, LevelFormat, PageNumber, Packer, Paragraph, TextRun } from "docx";
 import { BRAND_LOGO_PNG_BASE64 } from "../brand-logo";
+import { BRAND_WATERMARK } from "../brand-watermark";
 
 /**
  * Study-material exports. Any lesson or teaching (Markdown subset) can be downloaded as Word (DOCX), PowerPoint (PPTX),
@@ -16,6 +17,31 @@ export interface ExportDoc {
   body: string;
   school: string;
   note?: string;
+  licensee?: string;
+}
+
+const FOOT = (school: string, licensee?: string) => `${school}${licensee ? ` · Licensed to ${licensee}` : ""} · Not for redistribution`;
+
+/** Adds the school's header, footer and watermark to every page of an uploaded PDF. A file that cannot be opened is sent as it is. */
+export async function stampPdf(data: Buffer, licensee: string): Promise<Buffer> {
+  try {
+    const pdf = await PDFDocument.load(data);
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const logo = await pdf.embedPng(Buffer.from(BRAND_LOGO_PNG_BASE64, "base64"));
+    const mark = await pdf.embedPng(Buffer.from(BRAND_WATERMARK.base64, "base64"));
+    const safe = (t: string) => t.replace(/[^\x20-\x7e\u00a0-\u00ff]/g, "?");
+    for (const page of pdf.getPages()) {
+      const { width, height } = page.getSize();
+      const mw = width * 0.6;
+      page.drawImage(mark, { x: (width - mw) / 2, y: (height - mw) / 2, width: mw, height: mw * (mark.height / mark.width), opacity: 0.6 });
+      page.drawImage(logo, { x: 24, y: height - 34, width: 24, height: 24 * (logo.height / logo.width) });
+      page.drawText("FCGBS · Fodan Christian Global Bible School", { x: 54, y: height - 24, size: 8, font });
+      page.drawText(safe(FOOT("FCGBS", licensee)), { x: 24, y: 14, size: 7, font });
+    }
+    return Buffer.from(await pdf.save());
+  } catch {
+    return data;
+  }
 }
 export type ExportFormat = "docx" | "pptx" | "pdf" | "txt";
 export const EXPORT_TYPES: Record<ExportFormat, { mime: string; ext: string }> = {
@@ -68,7 +94,8 @@ export function toTxt(d: ExportDoc): Buffer {
     else if (b.t === "quote") lines.push(`    "${strip(b.text)}"`, "");
     else b.items.forEach((x, i) => lines.push(`  ${b.t === "ul" ? "•" : `${i + 1}.`} ${strip(x)}`));
   }
-  lines.push("", "—", d.school, d.note ?? "");
+  lines.unshift(FOOT(d.school, d.licensee), "");
+  lines.push("", "—", FOOT(d.school, d.licensee), d.note ?? "");
   return Buffer.from(lines.join("\n"), "utf8");
 }
 
@@ -95,7 +122,12 @@ export async function toDocx(d: ExportDoc): Promise<Buffer> {
     numbering: { config: [{ reference: "num", levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.START }] }] },
     sections: [{
       properties: { page: { margin: { top: 1100, bottom: 1100, left: 1200, right: 1200 } } },
-      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${d.school} · Page `, size: 16, color: "55617F" }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: "55617F" })] })] }) },
+      headers: { default: new Header({ children: [new Paragraph({ children: [
+        new ImageRun({ type: "png", data: Buffer.from(BRAND_LOGO_PNG_BASE64, "base64"), transformation: { width: 34, height: 28 } }),
+        new TextRun({ text: `  ${d.school}`, bold: true, size: 18, color: NAVY }),
+        new ImageRun({ type: "png", data: Buffer.from(BRAND_WATERMARK.base64, "base64"), transformation: { width: 400, height: Math.round(400 * (BRAND_WATERMARK.height / BRAND_WATERMARK.width)) }, floating: { behindDocument: true, horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, align: HorizontalPositionAlign.CENTER }, verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, align: VerticalPositionAlign.CENTER } } }),
+      ] })] }) },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${FOOT(d.school, d.licensee)} · Page `, size: 16, color: "55617F" }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: "55617F" })] })] }) },
       children: kids,
     }],
   });
@@ -122,11 +154,22 @@ export async function toPdf(d: ExportDoc): Promise<Buffer> {
     if (line) out.push(line);
     return out;
   };
+  const mark = await pdf.embedPng(Buffer.from(BRAND_WATERMARK.base64, "base64"));
+  const watermark = () => page.drawImage(mark, { x: (W - 360) / 2, y: (H - 360) / 2, width: 360, height: 360 * (mark.height / mark.width) });
   let page = pdf.addPage([W, H]);
+  watermark();
   let y = H - M;
   let n = 0;
-  const footer = () => { n++; page.drawText(clean(`${d.school}  ·  ${n}`), { x: M, y: 28, size: 8, font: serif, color: rgb(0.33, 0.38, 0.5) }); };
-  const room = (h: number) => { if (y - h < M) { footer(); page = pdf.addPage([W, H]); y = H - M; } };
+  const footer = () => { n++; page.drawText(clean(`${FOOT(d.school, d.licensee)}  ·  ${n}`), { x: M, y: 28, size: 8, font: serif, color: rgb(0.33, 0.38, 0.5) }); };
+  const room = (h: number) => {
+    if (y - h >= M) return;
+    footer();
+    page = pdf.addPage([W, H]);
+    watermark();
+    page.drawImage(logo, { x: M, y: H - 40, width: 22, height: 22 });
+    page.drawText(clean(d.school), { x: M + 30, y: H - 33, size: 9, font: sans, color: NAVY });
+    y = H - M - 6;
+  };
   const para = (text: string, font: PDFFont, size: number, opts: { indent?: number; gap?: number; color?: ReturnType<typeof rgb>; lead?: number } = {}) => {
     const lead = opts.lead ?? size * 1.45;
     for (const ln of wrap(text, font, size, MAXW - (opts.indent ?? 0))) { room(lead); page.drawText(ln, { x: M + (opts.indent ?? 0), y: y - size, size, font, color: opts.color ?? INK }); y -= lead; }
@@ -171,9 +214,12 @@ export async function toPptx(d: ExportDoc): Promise<Buffer> {
   pptx.title = d.title; pptx.author = d.school; pptx.company = d.school;
   const NAVY = "0B2A5B", GOLD = "C9A227", INK = "0D1733";
   const logo = `data:image/png;base64,${BRAND_LOGO_PNG_BASE64}`;
+  const watermarkData = `data:image/png;base64,${BRAND_WATERMARK.base64}`;
   const addChrome = (s: ReturnType<typeof pptx.addSlide>, n: number) => {
+    s.addImage({ data: watermarkData, x: 4.4, y: 1.6, w: 4.5, h: 4.5 * (BRAND_WATERMARK.height / BRAND_WATERMARK.width) });
+    s.addImage({ data: logo, x: 12.3, y: 0.25, w: 0.6, h: 0.6 });
     s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.12, fill: { color: GOLD } });
-    s.addText(d.school, { x: 0.6, y: 7.0, w: 9, h: 0.3, fontSize: 10, color: "55617F", fontFace: "Calibri" });
+    s.addText(FOOT(d.school, d.licensee), { x: 0.6, y: 7.0, w: 11, h: 0.3, fontSize: 10, color: "55617F", fontFace: "Calibri" });
     s.addText(String(n), { x: 12.2, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: "55617F", align: "right" });
   };
   const t = pptx.addSlide();

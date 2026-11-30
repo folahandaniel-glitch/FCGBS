@@ -3,6 +3,9 @@ import { CODE_ALPHABET } from "./access-engine";
 
 export const BOOK_CODE_PREFIX = "BK";
 
+/** Prices the owner has fixed by title; used only while a book's price box is empty. */
+export const defaultPrice = (title: string) => (/spiritual warfare/i.test(title) ? "₦5,000" : null);
+
 /** Filled in for every book that has none; the Super Admin can change it per book in the BackEnd. */
 export const DEFAULT_HOW_TO_BUY = "Pay to Opay: 8067578112 (Banjo Folahan Daniel) and send your receipt to 08067578112 via WhatsApp.";
 

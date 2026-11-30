@@ -6,6 +6,7 @@ import { rateLimit } from "@/server/rate-limit";
 import { bookBySlug, ownership } from "@/server/services/books";
 import { bookDocx, bookPdf } from "@/server/services/book-export";
 import { EXPORT_TYPES } from "@/server/services/export";
+import { maySave, SAVE_DENIED } from "@/server/services/access";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,9 @@ export const dynamic = "force-dynamic";
 export const GET = api<{ slug: string }>({ auth: "any", access: false }, async ({ req, params, actor, ctx }) => {
   const book = await bookBySlug(params.slug);
   if (!book || !actor) throw new AppError("NOT_FOUND", "Not found.");
-  if (actor.userType !== "SUPER_ADMIN" && !(await ownership(actor.id, book.id))?.download) throw new AppError("FORBIDDEN", "Downloading has not been switched on for you.");
+  // the buyer needs either the per-book download switch or a download code
+  const owned = await ownership(actor.id, book.id);
+  if (actor.userType !== "SUPER_ADMIN" && !(owned && (owned.download || (await maySave(actor.id, actor.userType))))) throw new AppError("FORBIDDEN", SAVE_DENIED);
   const format = req.nextUrl.searchParams.get("format") === "docx" ? "docx" : "pdf";
   await rateLimit("export", actor.id, ctx);
   const brand = await getBrand();

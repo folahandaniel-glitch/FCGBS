@@ -15,7 +15,7 @@ export function FeaturePicker({ initial }: { initial?: string[] | null }) {
   const on = (f: Feature) => (initial ? initial.includes(f) : STANDARD_FEATURES.includes(f));
   return (
     <details className="rounded-xl border border-line bg-surface p-3" open={Boolean(initial)}>
-      <summary className="cursor-pointer text-sm font-semibold text-navy-800">Features this code opens{custom ? "" : " (all of them)"}</summary>
+      <summary className="cursor-pointer text-sm font-semibold text-navy-800">Features this code opens{custom ? "" : " (all study features; not download or print)"}</summary>
       <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-navy-800"><input type="checkbox" name="customFeatures" checked={custom} onChange={(e) => setCustom(e.target.checked)} className="size-4 accent-royal-600" /> Choose the features myself</label>
       <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURE_KEYS.map((f) => (

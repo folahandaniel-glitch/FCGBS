@@ -3,7 +3,8 @@ import { can } from "@/core/permissions";
 import { securityEvent } from "@/server/audit";
 import { getSession, reqCtxFrom } from "@/server/http";
 import { readAsset } from "@/server/services/assets";
-import { requireActiveAccess } from "@/server/services/access";
+import { maySave, requireActiveAccess, SAVE_DENIED } from "@/server/services/access";
+import { stampPdf } from "@/server/services/export";
 import { toPublicError } from "@/server/errors";
 
 const STAFF_READ = ["admissions.view", "students.view", "teaching.own", "teaching.any", "library.manage", "research.manage", "research.supervise", "ministry.view", "ministry.mentor", "integrity.manage", "content.manage"] as const;
@@ -19,6 +20,13 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const a = await readAsset(id);
   if (!a) return new NextResponse("Not found", { status: 404 });
   const headers: Record<string, string> = { "Content-Type": a.mimeType, "X-Content-Type-Options": "nosniff", "Content-Disposition": `${a.mimeType.startsWith("image/") || isMedia(a.mimeType) ? "inline" : "attachment"}; filename="${a.fileName.replace(/[^\w.\-]+/g, "_")}"` };
+  const picture = a.mimeType.startsWith("image/");
+  // opening a sermon's own address (rather than playing it on the page) is a way of saving it
+  const saving = !picture && (!isMedia(a.mimeType) || req.headers.get("sec-fetch-dest") === "document");
+  if (a.isPublic && saving) {
+    const who = await getSession();
+    if (!who || who.mfaPending || !(await maySave(who.user.id, who.user.userType))) return new NextResponse(SAVE_DENIED, { status: 403 });
+  }
   if (a.isPublic) {
     headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800";
     return respond(req, a.data, headers, a.mimeType);
@@ -34,8 +42,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     // Study materials and audio are for learners who hold an active access code (staff are exempt).
     try { await requireActiveAccess(s.user.id, s.user.userType); } catch (e) { return new NextResponse(toPublicError(e).message, { status: 403 }); }
   }
-  headers["Cache-Control"] = a.kind === "LIBRARY" ? "private, max-age=3600" : "private, no-store";
-  return respond(req, a.data, headers, a.mimeType);
+  // a person's own uploads stay theirs; everything else needs a download code to keep a copy
+  if (saving && a.ownerId !== s.user.id && !(await maySave(s.user.id, s.user.userType))) return new NextResponse(SAVE_DENIED, { status: 403 });
+  headers["Cache-Control"] = "private, no-store";
+  const body = a.kind === "LIBRARY" && a.mimeType === "application/pdf" ? await stampPdf(a.data, `${s.user.firstName} ${s.user.lastName}`) : a.data;
+  return respond(req, body, headers, a.mimeType);
 }
 
 /** Audio and video need byte-range replies so players can seek and resume without re-downloading the whole file. */
