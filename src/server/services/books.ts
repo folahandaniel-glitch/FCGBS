@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import JSZip from "jszip";
-import { DEFAULT_HOW_TO_BUY, defaultPrice, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, type Chapter } from "@/core/books";
+import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, type Chapter } from "@/core/books";
 import { polish } from "@/core/manuscript";
 import { resolveRef } from "./bible";
 import { getDb } from "../db";
@@ -71,7 +71,7 @@ export async function saveBook(actor: Actor, id: string | null, input: BookInput
   const typed = input.description?.trim().replace(/\r/g, "") ?? "";
   const stale = Boolean(old && old.manuscript !== manuscript && typed === describeBook(old.manuscript));
   const description = !typed || stale ? describeBook(manuscript) : typed;
-  const values = { title: input.title.trim(), subtitle: input.subtitle?.trim() || null, author: input.author.trim(), description: description || null, price: input.price?.trim() || defaultPrice(input.title), howToBuy: input.howToBuy?.trim() || DEFAULT_HOW_TO_BUY, manuscript, coverAssetId: input.coverAssetId || old?.coverAssetId || null, status: input.published ? ("PUBLISHED" as const) : ("DRAFT" as const), updatedAt: new Date() };
+  const values = { title: input.title.trim(), subtitle: input.subtitle?.trim() || null, author: input.author.trim(), description: description || null, price: input.price?.trim() || DEFAULT_PRICE, howToBuy: input.howToBuy?.trim() || DEFAULT_HOW_TO_BUY, manuscript, coverAssetId: input.coverAssetId || old?.coverAssetId || null, status: input.published ? ("PUBLISHED" as const) : ("DRAFT" as const), updatedAt: new Date() };
   let savedId = id;
   if (old) await db.update(s.books).set(values).where(eq(s.books.id, old.id));
   else {

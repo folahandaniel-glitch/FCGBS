@@ -1,4 +1,4 @@
-import { DEFAULT_HOW_TO_BUY, defaultPrice, describeBook } from "../../core/books";
+import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook } from "../../core/books";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { ALL_PERMISSIONS, SYSTEM_ROLES } from "@/core/permissions";
 import { ADMISSION_BY_LEVEL, ALL_COURSES, ASSESSMENT_NOTE, DEPARTMENTS, GRADUATION_BY_LEVEL, LEVELS, PROGRAMMES, RECOGNITION_NOTE } from "@/content/programmes";
@@ -24,16 +24,18 @@ import * as s from "../db/schema";
 /** Books already uploaded: write any missing description, and (once) put in the ministry's payment instructions. */
 export async function backfillBooks(db: DB) {
   const [done] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookPayment2026")).limit(1);
-  for (const b of await db.select({ id: s.books.id, title: s.books.title, price: s.books.price, manuscript: s.books.manuscript, description: s.books.description, howToBuy: s.books.howToBuy }).from(s.books)) {
+  const [priced] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "bookPrice2500")).limit(1);
+  for (const b of await db.select({ id: s.books.id, price: s.books.price, manuscript: s.books.manuscript, description: s.books.description, howToBuy: s.books.howToBuy }).from(s.books)) {
     const set: { description?: string; howToBuy?: string; price?: string } = {};
-    const price = b.price?.trim() ? null : defaultPrice(b.title);
-    if (price) set.price = price;
+    // once: every book at the owner's new price; afterwards only an empty price box is filled
+    if (!priced || !b.price?.trim()) set.price = DEFAULT_PRICE;
     const description = b.description?.trim() ? "" : describeBook(b.manuscript);
     if (description) set.description = description;
     if (!done || !b.howToBuy?.trim()) set.howToBuy = DEFAULT_HOW_TO_BUY;
     if (Object.keys(set).length) await db.update(s.books).set(set).where(eq(s.books.id, b.id));
   }
   await db.insert(s.settings).values({ key: "bookPayment2026", value: true }).onConflictDoNothing();
+  await db.insert(s.settings).values({ key: "bookPrice2500", value: true }).onConflictDoNothing();
 }
 
 export async function seedStructure(db: DB) {
