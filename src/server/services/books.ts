@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import JSZip from "jszip";
-import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, titleKey, type Chapter } from "@/core/books";
+import { DEFAULT_HOW_TO_BUY, DEFAULT_PRICE, describeBook, formatBookCode, joinChapters, normaliseBookCode, splitChapters, bookKey, byTitle, onePerBook, type Chapter } from "@/core/books";
 import { polish } from "@/core/manuscript";
 import { resolveRef } from "./bible";
 import { getDb } from "../db";
@@ -69,7 +69,7 @@ export async function saveBook(actor: Actor, id: string | null, input: BookInput
   if (input.published && splitChapters(manuscript).length === 0) throw new AppError("RULE_VIOLATION", "Upload the manuscript before publishing.");
   // one book, one listing: no second book under the same title, and never two of them on sale
   const twin = (await db.select({ id: s.books.id, title: s.books.title, status: s.books.status }).from(s.books))
-    .find((b) => b.id !== id && titleKey(b.title) === titleKey(input.title) && (!id || (input.published && b.status === "PUBLISHED")));
+    .find((b) => b.id !== id && b.status !== "ARCHIVED" && bookKey(b.title) === bookKey(input.title) && (!id || (input.published && b.status === "PUBLISHED")));
   if (twin) throw new AppError("CONFLICT", `"${twin.title}" is already in the bookstore. Open that book and upload the new file there.`);
   // an empty description is written for the owner; an untouched automatic one is rewritten when the manuscript changes
   const typed = input.description?.trim().replace(/\r/g, "") ?? "";
@@ -91,12 +91,14 @@ export async function saveBook(actor: Actor, id: string | null, input: BookInput
 
 const card = { id: s.books.id, slug: s.books.slug, title: s.books.title, subtitle: s.books.subtitle, author: s.books.author, description: s.books.description, price: s.books.price, howToBuy: s.books.howToBuy, coverAssetId: s.books.coverAssetId, status: s.books.status };
 
-/** Catalogue entries never include the manuscript. */
+/** Catalogue entries never include the manuscript. Alphabetical, and a book is listed once even if a spare copy is on. */
 export async function publishedBooks() {
-  return getDb().select(card).from(s.books).where(eq(s.books.status, "PUBLISHED")).orderBy(asc(s.books.title));
+  const rows = await getDb().select({ ...card, createdAt: s.books.createdAt }).from(s.books).where(eq(s.books.status, "PUBLISHED"));
+  return onePerBook(rows).map((g) => g.keep).sort(byTitle);
 }
+/** Everything the BackEnd works with: archived spare copies stay out of sight. */
 export async function allBooks() {
-  return getDb().select(card).from(s.books).orderBy(desc(s.books.updatedAt));
+  return (await getDb().select(card).from(s.books).where(ne(s.books.status, "ARCHIVED"))).sort(byTitle);
 }
 export async function bookBySlug(slug: string) {
   const [b] = await getDb().select().from(s.books).where(eq(s.books.slug, slug));

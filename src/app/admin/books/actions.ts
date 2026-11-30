@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { extOf, titleFromName } from "@/core/attachments";
 import { summarise } from "@/core/manuscript";
-import { titleKey } from "@/core/books";
+import { bookKey } from "@/core/books";
 import { action, type ActionResult } from "@/server/http";
 import { AppError } from "@/server/errors";
 import { storeAsset } from "@/server/services/assets";
@@ -29,15 +29,15 @@ export async function bulkUploadAction(_: ActionResult | null, form: FormData): 
     const files = form.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0);
     if (!files.length) throw new AppError("VALIDATION", "Choose one or more book files.");
     const author = String(form.get("author") ?? "").trim() || "Banjo Folahan Daniel";
-    const have = new Set((await allBooks()).map((b) => titleKey(b.title)));
+    const have = new Set((await allBooks()).map((b) => bookKey(b.title)));
     const lines: string[] = [];
     for (const f of files.slice(0, 20)) {
       let title = f.name.replace(/\.[a-z0-9]+$/i, "").trim() || titleFromName(f.name);
       if (!title.includes(" ")) title = title.replace(/[-_]+/g, " ").trim();
-      if (have.has(titleKey(title))) { lines.push(`${title}: already there, skipped`); continue; }
+      if (have.has(bookKey(title))) { lines.push(`${title}: already there, skipped`); continue; }
       const done = await readManuscript(f);
       await saveBook(a, null, { title, author, manuscript: done.text, published: false }, ctx);
-      have.add(titleKey(title));
+      have.add(bookKey(title));
       lines.push(`${title}: ${summarise(done.report)}`);
     }
     refresh();
@@ -88,12 +88,12 @@ export async function publishAllBooksAction() {
     let done = 0;
     const skipped: string[] = [];
     const books = await allBooks();
-    const onSale = new Set(books.filter((b) => b.status === "PUBLISHED").map((b) => titleKey(b.title)));
+    const onSale = new Set(books.filter((b) => b.status === "PUBLISHED").map((b) => bookKey(b.title)));
     for (const card of books.filter((b) => b.status !== "PUBLISHED")) {
       const b = await bookById(card.id);
       // a spare copy of a book already on sale stays hidden
-      if (!b?.manuscript.trim() || onSale.has(titleKey(b.title))) { skipped.push(card.title); continue; }
-      onSale.add(titleKey(b.title));
+      if (!b?.manuscript.trim() || onSale.has(bookKey(b.title))) { skipped.push(card.title); continue; }
+      onSale.add(bookKey(b.title));
       await saveBook(a, b.id, { title: b.title, subtitle: b.subtitle ?? "", author: b.author, description: b.description ?? "", price: b.price ?? "", howToBuy: b.howToBuy ?? "", published: true }, ctx);
       done++;
     }

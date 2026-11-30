@@ -8,6 +8,32 @@ export const DEFAULT_PRICE = "₦2,500";
 /** Two titles that differ only in hyphens, commas, spacing or capitals are the same book. */
 export const titleKey = (title: string) => title.toLowerCase().replace(/&/g, "and").replace(/[^\p{L}\p{N}]+/gu, "");
 
+/** Working copies that were once uploaded under their file names, and the book each one belongs to. */
+const WORKING_COPIES: Record<string, string> = {
+  mandatory: "The Mandatory Resources of Kingdom Advancement",
+  theology: "Theology, Church Management and Administration",
+  theologysource: "Theology, Church Management and Administration",
+};
+/** Which book a title stands for. */
+export const bookKey = (title: string) => titleKey(WORKING_COPIES[titleKey(title)] ?? title);
+
+/** Alphabetical, ignoring capitals, with Volume 2 before Volume 10. */
+export const byTitle = (a: { title: string }, b: { title: string }) => a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true });
+
+/**
+ * One listing for each book. The copy that stays carries the book's own full, spaced title; then the one already on sale;
+ * then the newest upload.
+ */
+export function onePerBook<T extends { title: string; status: string; createdAt: Date }>(books: T[]) {
+  const score = (b: T) => (titleKey(b.title) === bookKey(b.title) ? 4 : 0) + (b.title.includes(" ") ? 2 : 0) + (b.status === "PUBLISHED" ? 1 : 0);
+  const groups = new Map<string, T[]>();
+  for (const b of books) groups.set(bookKey(b.title), [...(groups.get(bookKey(b.title)) ?? []), b]);
+  return [...groups.values()].map((copies) => {
+    const [keep, ...spare] = [...copies].sort((a, b) => score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime());
+    return { keep, spare };
+  });
+}
+
 /** Filled in for every book that has none; the Super Admin can change it per book in the BackEnd. */
 export const DEFAULT_HOW_TO_BUY = "Pay to Opay: 8067578112 (Banjo Folahan Daniel) and send your receipt to 08067578112 via WhatsApp.";
 
