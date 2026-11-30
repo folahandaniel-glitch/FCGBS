@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import { Hero, Prose, Section } from "@/components/site/blocks";
 import { getBrand } from "@/server/brand";
@@ -8,6 +9,7 @@ import { Foundation } from "@/components/site/foundation";
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("leadership"); }
 
 export default async function LeadershipPage() {
+  const tx = await getWording("Leadership");
   const hero = (await getContent("pageHeroes")).leadership;
   const [brand, f, l] = await Promise.all([getBrand(), getContent("founder"), getContent("leadership")]);
   return (
@@ -22,7 +24,7 @@ export default async function LeadershipPage() {
           <Prose paragraphs={f.bio} />
         </div>
       </Section>
-      <Section title="Leadership" subtitle={l.intro}>
+      <Section title={tx("Leadership")} subtitle={l.intro}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {l.members.filter((m) => m.name.trim() && !/^to be announced$/i.test(m.name.trim())).map((m, i) => (
             <div key={i} className="rounded-2xl border border-line bg-white p-5 text-center shadow-card">

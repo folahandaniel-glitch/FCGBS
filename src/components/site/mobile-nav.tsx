@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonClass, cx } from "../ui/primitives";
 
-export function MobileNav({ links }: { links: { href: string; label: string }[] }) {
+export function MobileNav({ links, applyLabel, signInLabel, applyHref }: { links: { href: string; label: string }[]; applyLabel: string; signInLabel: string; applyHref: string }) {
   const path = usePathname();
   // The menu is "open for this path" — navigating anywhere closes it without an effect.
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -37,12 +37,8 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
             </ul>
           </nav>
           <div className="mt-5 grid gap-2">
-            <Link href="/apply" className={buttonClass("primary", "lg")}>
-              Apply Now
-            </Link>
-            <Link href="/login" className={buttonClass("secondary", "lg")}>
-              Sign In
-            </Link>
+            <Link href={applyHref} className={buttonClass("primary", "lg")}>{applyLabel}</Link>
+            <Link href="/login" className={buttonClass("secondary", "lg")}>{signInLabel}</Link>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import { ArrowRight, Cpu, Landmark } from "lucide-react";
 import { Carousel, type CarouselSlide } from "@/components/site/carousel";
@@ -16,12 +17,13 @@ import { Foundation } from "@/components/site/foundation";
 export async function generateMetadata(): Promise<Metadata> {
   const s = (await getContent("seo")).home;
   const title = s.title.trim(), description = s.description.trim();
-  return { ...(title ? { title: { absolute: title } } : {}), ...(description ? { description } : {}) };
+  return { alternates: { canonical: "/" }, ...(title ? { title: { absolute: title } } : {}), ...(description ? { description } : {}) };
 }
 
 const img = (id: string) => (id ? `/api/v1/assets/${id}` : null);
 
 export default async function HomePage() {
+  const tx = await getWording("Home page");
   const [brand, home, car, programmes, posts, founder, identity] = await Promise.all([getBrand(), getContent("home"), getContent("carousel"), listProgrammes(), carouselPosts(), getContent("founder"), getContent("identity")]);
   const partner = await getContent("partner");
   const slides: CarouselSlide[] = [
@@ -69,8 +71,8 @@ export default async function HomePage() {
             const list = programmes.filter((p) => p.levelKey === lv);
             return (
               <div key={lv} className="tint-card rounded-2xl border border-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wide text-gold-600">Level {idx + 1}</p>
-                <h3 className="font-display mt-1 text-xl font-bold text-navy-800">{lv === "ADVANCED_DIPLOMA" ? "Advanced Diploma" : lv === "DIPLOMA" ? "Diploma" : "Certificate"}</h3>
+                <p className="text-xs font-bold uppercase tracking-wide text-gold-600">{tx("Level")}{" "}{idx + 1}</p>
+                <h3 className="font-display mt-1 text-xl font-bold text-navy-800">{lv === "ADVANCED_DIPLOMA" ? tx("Advanced Diploma") : lv === "DIPLOMA" ? tx("Diploma") : tx("Certificate")}</h3>
                 <ul className="mt-3 space-y-1.5 text-sm">
                   {list.map((p) => (
                     <li key={p.id}>
@@ -84,7 +86,7 @@ export default async function HomePage() {
             );
           })}
         </div>
-        <div className="mt-6"><Link href="/programmes" className="inline-flex items-center gap-2 text-sm font-bold text-royal-700 hover:underline">All programmes and course structures <ArrowRight className="size-4" aria-hidden /></Link></div>
+        <div className="mt-6"><Link href="/programmes" className="inline-flex items-center gap-2 text-sm font-bold text-royal-700 hover:underline">{tx("All programmes and course structures")}{" "}<ArrowRight className="size-4" aria-hidden /></Link></div>
       </Section>
 
       <Section title={home.equationTitle}>
@@ -122,8 +124,8 @@ export default async function HomePage() {
             <h2 className="font-display text-3xl font-bold">{home.hubTitle}</h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-white/80">{home.hubText}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href="/technology-hub" variant="gold"><Cpu className="size-4" aria-hidden /> Technology Hub</ButtonLink>
-              <ButtonLink href="/kingdom-enterprise" variant="outlineLight"><Landmark className="size-4" aria-hidden /> Kingdom Enterprise</ButtonLink>
+              <ButtonLink href="/technology-hub" variant="gold"><Cpu className="size-4" aria-hidden />{" "}{tx("Technology Hub")}</ButtonLink>
+              <ButtonLink href="/kingdom-enterprise" variant="outlineLight"><Landmark className="size-4" aria-hidden />{" "}{tx("Kingdom Enterprise")}</ButtonLink>
             </div>
           </div>
           <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
@@ -133,13 +135,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <Section title="Our values" tone="white">
+      <Section title={tx("Our values")} tone="white">
         <div className="flex flex-wrap gap-2">
           {identity.values.slice(0, 12).map((v) => (
             <span key={v} className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-navy-800">{v}</span>
           ))}
         </div>
-        <Link href="/vision-mission" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-royal-700 hover:underline">Vision, mission and all values <ArrowRight className="size-4" aria-hidden /></Link>
+        <Link href="/vision-mission" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-royal-700 hover:underline">{tx("Vision, mission and all values")}{" "}<ArrowRight className="size-4" aria-hidden /></Link>
       </Section>
 
       <Section>
@@ -149,7 +151,7 @@ export default async function HomePage() {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-600">{founder.role}</p>
             <h2 className="font-display text-2xl font-bold text-navy-800 sm:text-3xl">{founder.name}</h2>
             <p className="mt-3 max-w-3xl leading-relaxed text-ink/85">{founder.bio[0].slice(0, 420)}…</p>
-            <Link href="/leadership" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-royal-700 hover:underline">Read more <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/leadership" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-royal-700 hover:underline">{tx("Read more")}{" "}<ArrowRight className="size-4" aria-hidden /></Link>
           </div>
         </div>
       </Section>
@@ -160,7 +162,7 @@ export default async function HomePage() {
             <h2 className="font-display text-2xl font-bold text-navy-800">{home.ctaTitle}</h2>
             <p className="mt-1 max-w-2xl text-muted">{home.ctaText}</p>
           </div>
-          <ButtonLink href="/apply" variant="navy" size="lg">Start your application</ButtonLink>
+          <ButtonLink href="/apply" variant="navy" size="lg">{tx("Start your application")}</ButtonLink>
         </div>
       </section>
       <Foundation page="home" />

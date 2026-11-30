@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import { LayoutDashboard, Mail, MapPin, Phone } from "lucide-react";
 import { getBrand } from "@/server/brand";
@@ -7,7 +8,9 @@ import { buttonClass } from "../ui/primitives";
 import { MobileNav } from "./mobile-nav";
 
 export async function SiteHeader() {
-  const [brand, nav] = await Promise.all([getBrand(), getContent("nav")]);
+  const tx = await getWording("Header and footer");
+  const [brand, nav, ministry] = await Promise.all([getBrand(), getContent("nav"), getContent("ministryLinks")]);
+  const portal = ministry.items.filter((l) => l.inMenu && l.href && l.label);
   const base = [...nav.items];
   for (const extra of [{ label: "Bible", href: "/bible" }, { label: "Teachings", href: "/teachings" }, { label: "Hard Questions", href: "/questions" }, { label: "Books", href: "/books" }]) if (!base.some((i) => i.href === extra.href)) base.splice(Math.min(3, base.length), 0, extra);
   if (!base.some((i) => i.href === "/partner")) base.push({ label: "Partner With Us", href: "/partner" });
@@ -18,17 +21,17 @@ export async function SiteHeader() {
       <header className="sticky top-0 z-50 bg-gradient-to-r from-amber-50 via-white to-violet-100 shadow-card">
         <div className="rainbow-bar h-1" aria-hidden />
         <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <BrandLockup markUrl={brand.markUrl} name={brand.name} short={brand.shortName} subtitle="Christian Global Bible School" />
+          <BrandLockup markUrl={brand.markUrl} name={brand.name} short={brand.shortName} subtitle={tx("Christian Global Bible School")} />
           <div className="hidden items-center gap-2 xl:flex">
             <Link href="/backend" prefetch={false} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-navy-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-royal-700"><LayoutDashboard className="size-4 text-gold-400" aria-hidden />{nav.backendLabel}</Link>
             <Link href="/login" className={buttonClass("ghost", "sm")}>{nav.signInLabel}</Link>
             <Link href={nav.applyHref} className={buttonClass("gold", "sm")}>{nav.applyLabel}</Link>
           </div>
           <Link href="/backend" prefetch={false} className="ml-auto inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-navy-800 px-3 text-xs font-bold text-white xl:hidden"><LayoutDashboard className="size-4 text-gold-400" aria-hidden />{nav.backendLabel}</Link>
-          <MobileNav links={[{ href: "/", label: "Home" }, ...items, { href: "https://fgo-portal.vercel.app", label: "← Fodan Portal" }, { href: "/verify", label: "Verify a Certificate" }, { href: "/faq", label: "FAQs" }, { href: "/contact", label: "Contact" }]} />
+          <MobileNav applyLabel={nav.applyLabel} signInLabel={nav.signInLabel} applyHref={nav.applyHref} links={[{ href: "/", label: "Home" }, ...items, ...portal.map((l) => ({ href: l.href, label: l.label })), { href: "/verify", label: "Verify a Certificate" }, { href: "/faq", label: "FAQs" }, { href: "/contact", label: "Contact" }]} />
         </div>
         <nav aria-label="Primary" className="menu-strip hidden flex-wrap items-center justify-center gap-0.5 bg-gradient-to-r from-navy-900 via-violet-900 to-royal-700 px-4 py-1 xl:flex">
-          <a href="https://fgo-portal.vercel.app" className="whitespace-nowrap rounded-lg bg-gold-400 px-2.5 py-1.5 text-[0.82rem] font-bold text-navy-900">← Fodan Portal</a>
+          {portal.map((l) => <a key={l.href} href={l.href} className="whitespace-nowrap rounded-lg bg-gold-400 px-2.5 py-1.5 text-[0.82rem] font-bold text-navy-900">{l.label}</a>)}
           {items.map((l) => (
             <Link key={l.href} href={l.href} prefetch={false} className="whitespace-nowrap rounded-lg px-2.5 py-2 text-[0.82rem] font-semibold text-white hover:text-white">
               {l.label}
@@ -41,7 +44,7 @@ export async function SiteHeader() {
 }
 
 export async function SiteFooter() {
-  const [brand, f] = await Promise.all([getBrand(), getContent("footer")]);
+  const [brand, f, ministry] = await Promise.all([getBrand(), getContent("footer"), getContent("ministryLinks")]);
   const year = new Date().getFullYear();
   const col = (title: string, links: { label: string; href: string }[]) => (
     <div>
@@ -87,8 +90,7 @@ export async function SiteFooter() {
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
             <Link href="/login" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">{f.studentLoginLabel}</Link>
             <Link href="/backend" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">{f.adminLoginLabel}</Link>
-            <a href="https://fgo-portal.vercel.app" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">← Fodan Portal</a>
-            <a href="https://fodan-gospel-outreach.vercel.app" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">Fodan Gospel Outreach</a>
+            {ministry.items.filter((l) => l.href && l.label).map((l) => <a key={l.href} href={l.href} className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">{l.label}</a>)}
           </div>
         </div>
       </div>

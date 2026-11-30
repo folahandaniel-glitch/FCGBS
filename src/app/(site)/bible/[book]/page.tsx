@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,13 +12,14 @@ export async function generateMetadata({ params }: { params: Promise<{ book: str
 }
 
 export default async function BookPage({ params }: { params: Promise<{ book: string }> }) {
+  const tx = await getWording("Bible tools");
   const b = bookBySlug((await params).book);
   if (!b) notFound();
   const n = chapterCount(b.i);
   const prev = BOOKS[b.i - 1], next = BOOKS[b.i + 1];
   return (
     <>
-      <BibleBanner eyebrow={`${b.ot ? "Old" : "New"} Testament · ${b.group}`} title={b.name} tone={b.ot ? "royal" : "emerald"}><p className="text-sm">{n} chapter{n === 1 ? "" : "s"}. Choose a chapter to read.</p></BibleBanner>
+      <BibleBanner eyebrow={`${b.ot ? "Old" : "New"} Testament · ${b.group}`} title={b.name} tone={b.ot ? "royal" : "emerald"}><p className="text-sm">{n}{" "}{tx("chapter")}{n === 1 ? "" : "s"}{tx(". Choose a chapter to read.")}</p></BibleBanner>
       <BibleTabs active="/bible" />
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">

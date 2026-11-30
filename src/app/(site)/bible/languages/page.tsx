@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BibleBanner, BibleTabs } from "@/components/bible/ui";
@@ -18,23 +19,24 @@ const FOCUS: Record<string, { label: string; chip: string }> = {
 const CARD: Record<string, string> = { APOSTOLIC: "border-royal-500", PASTORAL: "border-teal-500", EVANGELICAL: "border-emerald-500", PROPHETIC: "border-violet-500", REVIVAL: "border-rose-500", FOUNDATION: "border-amber-500" };
 
 export default async function LanguagesPage({ searchParams }: { searchParams: Promise<{ focus?: string }> }) {
+  const tx = await getWording("Bible tools");
   const focus = ((await searchParams).focus ?? "ALL").toUpperCase();
   const c = await getContent("bibleLanguages");
   const studies = c.studies.filter((s) => focus === "ALL" || s.focus === focus);
   return (
     <>
-      <BibleBanner eyebrow="Original languages" title="Learn Biblical Hebrew & Greek" tone="rose"><p>{c.intro}</p></BibleBanner>
+      <BibleBanner eyebrow={tx("Original languages")} title={tx("Learn Biblical Hebrew & Greek")} tone="rose"><p>{c.intro}</p></BibleBanner>
       <BibleTabs active="/bible/languages" />
       <div className="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:px-6">
         <section aria-labelledby="method">
-          <h2 id="method" className="mb-3 font-display text-2xl font-bold text-navy-800">How to study a word</h2>
+          <h2 id="method" className="mb-3 font-display text-2xl font-bold text-navy-800">{tx("How to study a word")}</h2>
           <ol className="grid gap-3 sm:grid-cols-2">
             {c.method.map((m, i) => <li key={i} className="flex gap-3 rounded-2xl bg-white p-4 shadow-card ring-1 ring-line"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold-400 text-sm font-extrabold text-navy-900">{i + 1}</span><span className="text-sm">{m}</span></li>)}
           </ol>
         </section>
 
         <section aria-labelledby="heb">
-          <h2 id="heb" className="mb-1 font-display text-2xl font-bold text-navy-800">The Hebrew alphabet <span className="text-base font-normal text-muted">(read right to left)</span></h2>
+          <h2 id="heb" className="mb-1 font-display text-2xl font-bold text-navy-800">{tx("The Hebrew alphabet")}{" "}<span className="text-base font-normal text-muted">{tx("(read right to left)")}</span></h2>
           <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-ink/85">{c.hebrewNotes.map((n, i) => <li key={i}>{n}</li>)}</ul>
           <div dir="rtl" className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {c.hebrew.map((l) => (
@@ -49,7 +51,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
         </section>
 
         <section aria-labelledby="grk">
-          <h2 id="grk" className="mb-1 font-display text-2xl font-bold text-navy-800">The Greek alphabet</h2>
+          <h2 id="grk" className="mb-1 font-display text-2xl font-bold text-navy-800">{tx("The Greek alphabet")}</h2>
           <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-ink/85">{c.greekNotes.map((n, i) => <li key={i}>{n}</li>)}</ul>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {c.greek.map((l) => (
@@ -63,7 +65,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
         </section>
 
         <section aria-labelledby="words">
-          <h2 id="words" className="mb-3 font-display text-2xl font-bold text-navy-800">Word studies for ministers</h2>
+          <h2 id="words" className="mb-3 font-display text-2xl font-bold text-navy-800">{tx("Word studies for ministers")}</h2>
           <div className="mb-4 flex flex-wrap gap-2">
             {Object.entries(FOCUS).map(([k, v]) => <Link key={k} href={k === "ALL" ? "/bible/languages#words" : `/bible/languages?focus=${k}#words`} scroll={false} className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${focus === k ? v.chip : "bg-white text-navy-800 ring-1 ring-line"}`}>{v.label}</Link>)}
           </div>
@@ -88,7 +90,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
           </div>
         </section>
 
-        <p className="rounded-2xl bg-gold-50 p-4 text-sm ring-1 ring-gold-400/40">Want structured learning? See the <Link href="/courses" className="font-bold text-royal-700 underline">Biblical Hebrew and Koine Greek courses</Link> in the Biblical Languages department.</p>
+        <p className="rounded-2xl bg-gold-50 p-4 text-sm ring-1 ring-gold-400/40">{tx("Want structured learning? See the")}{" "}<Link href="/courses" className="font-bold text-royal-700 underline">{tx("Biblical Hebrew and Koine Greek courses")}</Link>{" "}{tx("in the Biblical Languages department.")}</p>
       </div>
     </>
   );

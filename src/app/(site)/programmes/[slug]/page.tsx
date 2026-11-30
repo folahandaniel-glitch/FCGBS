@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import { PlaceMaterials } from "@/components/teachings/place-materials";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -11,6 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function ProgrammePage({ params }: { params: Promise<{ slug: string }> }) {
+  const tx = await getWording("Programmes");
   const data = await getProgramme((await params).slug);
   if (!data) notFound();
   const { p, level, department, courses } = data;
@@ -34,34 +36,34 @@ export default async function ProgrammePage({ params }: { params: Promise<{ slug
             <div key={k} className="rounded-xl bg-surface p-4"><p className="text-xs font-semibold uppercase text-muted">{k}</p><p className="mt-1 text-xl font-extrabold text-navy-800">{v}</p></div>
           ))}
         </div>
-        <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href={`/apply?programme=${p.slug}`} variant="gold" size="lg">Apply for this programme</ButtonLink><ButtonLink href="/admissions" variant="secondary" size="lg">Admission process</ButtonLink></div>
+        <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href={`/apply?programme=${p.slug}`} variant="gold" size="lg">{tx("Apply for this programme")}</ButtonLink><ButtonLink href="/admissions" variant="secondary" size="lg">{tx("Admission process")}</ButtonLink></div>
       </Section>
-      <Section title="Programme objectives"><Checklist items={p.objectives} /></Section>
-      <Section title="Learning outcomes" tone="white"><Checklist items={p.learningOutcomes} /></Section>
-      <Section title="Admission requirements"><Checklist items={p.admissionRequirements} /></Section>
-      <Section title="Course structure" subtitle="Course codes, credit units and required courses." tone="white">
+      <Section title={tx("Programme objectives")}><Checklist items={p.objectives} /></Section>
+      <Section title={tx("Learning outcomes")} tone="white"><Checklist items={p.learningOutcomes} /></Section>
+      <Section title={tx("Admission requirements")}><Checklist items={p.admissionRequirements} /></Section>
+      <Section title={tx("Course structure")} subtitle={tx("Course codes, credit units and required courses.")} tone="white">
         {terms.sort().map((t) => {
           const [y, s] = t.split("-");
           return (
             <div key={t} className="mb-6 overflow-x-auto">
-              <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-gold-600">Year {y} · Semester {s}</h3>
+              <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-gold-600">{tx("Year")}{" "}{y}{" "}{tx("· Semester")}{" "}{s}</h3>
               <table className="sn w-full min-w-[420px] text-left text-sm"><tbody>{core.filter((c) => `${c.year}-${c.semester}` === t).map(row)}</tbody></table>
             </div>
           );
         })}
         {electives.length > 0 && (
           <div className="overflow-x-auto">
-            <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-gold-600">Electives (choose in consultation with your advisor)</h3>
+            <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-gold-600">{tx("Electives (choose in consultation with your advisor)")}</h3>
             <table className="sn w-full min-w-[420px] text-left text-sm"><tbody>{electives.map(row)}</tbody></table>
           </div>
         )}
       </Section>
-      <Section title="Practical, assessment and graduation requirements">
+      <Section title={tx("Practical, assessment and graduation requirements")}>
         <div className="grid gap-6 lg:grid-cols-2">
-          <div><h3 className="font-bold text-navy-800">Practical requirements</h3><p className="mt-1 text-sm text-muted">{p.practicalRequirements}</p><h3 className="mt-4 font-bold text-navy-800">Assessment</h3><p className="mt-1 text-sm text-muted">{p.assessmentRequirements}</p></div>
-          <div><h3 className="mb-2 font-bold text-navy-800">Graduation requirements</h3><Checklist items={p.graduationRequirements} /></div>
+          <div><h3 className="font-bold text-navy-800">{tx("Practical requirements")}</h3><p className="mt-1 text-sm text-muted">{p.practicalRequirements}</p><h3 className="mt-4 font-bold text-navy-800">{tx("Assessment")}</h3><p className="mt-1 text-sm text-muted">{p.assessmentRequirements}</p></div>
+          <div><h3 className="mb-2 font-bold text-navy-800">{tx("Graduation requirements")}</h3><Checklist items={p.graduationRequirements} /></div>
         </div>
-        {p.tuitionFee > 0 && <p className="mt-6 text-sm text-ink/80">Tuition: {p.currency} {p.tuitionFee.toLocaleString()}</p>}
+        {p.tuitionFee > 0 && <p className="mt-6 text-sm text-ink/80">{tx("Tuition:")}{" "}{p.currency} {p.tuitionFee.toLocaleString()}</p>}
         {p.recognitionNote && <Alert tone="info" className="mt-6">{p.recognitionNote}</Alert>}
       </Section>
     </>

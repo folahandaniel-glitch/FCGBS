@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import { PlaceMaterials } from "@/components/teachings/place-materials";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -13,6 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TrackPage({ params, searchParams }: Props) {
+  const tx = await getWording("Teachings");
   const [{ track }, sp] = await Promise.all([params, searchParams]);
   const t = await getTrack(track);
   if (!t) notFound();
@@ -24,10 +26,10 @@ export default async function TrackPage({ params, searchParams }: Props) {
       <TeachingBanner eyebrow={`${items.length} teachings`} title={t.title} colour={t.colour} icon={t.icon}>
         {t.tagline && <p className="font-semibold text-gold-100">{t.tagline}</p>}
         {t.description && <p className="mt-2 text-sm">{t.description}</p>}
-        <form className="mt-5 flex max-w-md gap-2" role="search"><input name="q" defaultValue={q} placeholder={`Search ${t.title}`} aria-label="Search this track" className="min-w-0 flex-1 rounded-xl border-0 px-4 py-2.5 text-ink shadow-lift" /><button className="rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-bold text-navy-900 hover:bg-gold-400">Search</button></form>
+        <form className="mt-5 flex max-w-md gap-2" role="search"><input name="q" defaultValue={q} placeholder={`Search ${t.title}`} aria-label="Search this track" className="min-w-0 flex-1 rounded-xl border-0 px-4 py-2.5 text-ink shadow-lift" /><button className="rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-bold text-navy-900 hover:bg-gold-400">{tx("Search")}</button></form>
       </TeachingBanner>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
-        {items.length === 0 && <p className="text-muted">No teachings found.</p>}
+        {items.length === 0 && <p className="text-muted">{tx("No teachings found.")}</p>}
         {levels.map((l) => (
           <section key={l}>
             <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-bold text-navy-800"><span className={`rounded-full px-3 py-1 text-xs font-bold ${LEVELS[l].cls}`}>{LEVELS[l].label}</span></h2>
@@ -37,7 +39,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
         <PlaceMaterials place={`track:${t.slug}`} />
         <nav aria-label="Other tracks" className="flex flex-wrap gap-2 border-t border-line pt-6">
           {tracks.filter((x) => x.slug !== t.slug).map((x) => <Link key={x.id} href={`/teachings/${x.slug}`} className="rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-navy-800 ring-1 ring-line hover:bg-gold-100">{x.title}</Link>)}
-          <Link href="/teachings" className="rounded-full bg-navy-800 px-3.5 py-1.5 text-sm font-semibold text-white">All teachings</Link>
+          <Link href="/teachings" className="rounded-full bg-navy-800 px-3.5 py-1.5 text-sm font-semibold text-white">{tx("All teachings")}</Link>
         </nav>
       </div>
     </>

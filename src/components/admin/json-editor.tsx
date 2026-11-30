@@ -10,7 +10,7 @@ import { useToast } from "../ui/toast";
 
 type J = string | number | boolean | null | J[] | { [k: string]: J };
 
-const human = (k: string) => k.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").replace(/^\w/, (c) => c.toUpperCase()).replace(/ Asset Id$/, " (picture)").replace(/ Url$/, " link");
+const human = (k: string) => (k.includes(" ") ? k : k.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").replace(/^\w/, (c) => c.toUpperCase()).replace(/ Asset Id$/, " (picture)").replace(/ Url$/, " link"));
 const blank = (sample: J): J => (typeof sample === "string" ? "" : typeof sample === "number" ? 0 : typeof sample === "boolean" ? false : Array.isArray(sample) ? [] : sample && typeof sample === "object" ? Object.fromEntries(Object.entries(sample).map(([k, v]) => [k, blank(v as J)])) : "");
 
 function ImageField({ value, onChange, upload }: { value: string; onChange: (v: string) => void; upload?: (f: FormData) => Promise<ActionResult<{ id: string; url: string }>> }) {

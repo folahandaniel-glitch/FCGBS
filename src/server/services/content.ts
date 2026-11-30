@@ -27,6 +27,12 @@ export const getContent = cache(async <K extends ContentKey>(key: K): Promise<Co
   return merge(CONTENT_DEFAULTS[key], row?.value) as ContentOf<K>;
 });
 
+/** The wording of one group of pages: tx("Original text") gives the school's own wording, or the original. */
+export async function getWording(group: string) {
+  const words: Record<string, string> = (await getContent("wording"))[group] ?? {};
+  return (original: string) => words[original] ?? original;
+}
+
 /** Content is rendered as text, never HTML; limits keep a pasted essay from breaking the layout. */
 function validate(value: unknown, depth = 0): void {
   if (depth > 6) throw new AppError("VALIDATION", "Content is nested too deeply.");

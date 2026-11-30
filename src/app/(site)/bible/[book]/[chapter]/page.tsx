@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ChapterPage({ params, searchParams }: Props) {
+  const tx = await getWording("Bible tools");
   const [{ book: slug, chapter: ch }, sp] = await Promise.all([params, searchParams]);
   const b = bookBySlug(slug);
   const chapter = Number(ch);
@@ -60,13 +62,13 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           <TranslationPills base={`/bible/${b.slug}/${chapter}`} current={t} parallel={p} book={b.i} />
           <div className="flex gap-2 text-sm font-semibold">
             {chapter > 1 ? <Link href={q2(chapter - 1)} prefetch={false} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-line hover:bg-royal-50">← {chapter - 1}</Link> : b.i > 0 ? <Link href={`/bible/${BOOKS[b.i - 1].slug}/${chapterCount(b.i - 1)}${q}`} prefetch={false} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-line hover:bg-royal-50">← {BOOKS[b.i - 1].name}</Link> : null}
-            <Link href={`/bible/${b.slug}`} prefetch={false} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-line hover:bg-royal-50">All chapters</Link>
+            <Link href={`/bible/${b.slug}`} prefetch={false} className="rounded-lg bg-white px-3 py-1.5 ring-1 ring-line hover:bg-royal-50">{tx("All chapters")}</Link>
             {chapter < chapterCount(b.i) ? <Link href={q2(chapter + 1)} className="rounded-lg bg-royal-600 px-3 py-1.5 text-white hover:bg-royal-700">{chapter + 1} →</Link> : b.i < 65 ? <Link href={`/bible/${BOOKS[b.i + 1].slug}/1${q}`} className="rounded-lg bg-royal-600 px-3 py-1.5 text-white hover:bg-royal-700">{BOOKS[b.i + 1].name} →</Link> : null}
           </div>
         </div>
 
-        {b.i < 39 && t !== "wlc" && <p className="mb-3 text-xs text-muted">Tip: choose <Link className="font-semibold text-royal-700 underline" href={`/bible/${b.slug}/${chapter}?t=wlc&p=kjv`}>Hebrew</Link> to read this chapter in the original language beside the KJV.</p>}
-        {b.i >= 39 && t !== "tr" && <p className="mb-3 text-xs text-muted">Tip: choose <Link className="font-semibold text-royal-700 underline" href={`/bible/${b.slug}/${chapter}?t=tr&p=kjv`}>Greek</Link> to read this chapter in the original language beside the KJV.</p>}
+        {b.i < 39 && t !== "wlc" && <p className="mb-3 text-xs text-muted">{tx("Tip: choose")}{" "}<Link className="font-semibold text-royal-700 underline" href={`/bible/${b.slug}/${chapter}?t=wlc&p=kjv`}>{tx("Hebrew")}</Link>{" "}{tx("to read this chapter in the original language beside the KJV.")}</p>}
+        {b.i >= 39 && t !== "tr" && <p className="mb-3 text-xs text-muted">{tx("Tip: choose")}{" "}<Link className="font-semibold text-royal-700 underline" href={`/bible/${b.slug}/${chapter}?t=tr&p=kjv`}>{tx("Greek")}</Link>{" "}{tx("to read this chapter in the original language beside the KJV.")}</p>}
 
         <ReaderClient book={b.i} chapter={chapter} label={label} signedIn={signedIn} hasStrongs={t === "kjv" || p === "kjv"}>
           <article className={`rounded-3xl bg-white p-5 shadow-card ring-1 ring-line sm:p-8 ${p ? "" : "max-w-3xl"}`}>
@@ -87,11 +89,11 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
         {notes.length > 0 && (
           <section className="mt-6 rounded-3xl bg-amber-50 p-5 ring-1 ring-amber-200">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-amber-800">Your notes on {label}</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wide text-amber-800">{tx("Your notes on")}{" "}{label}</h2>
             <ul className="mt-2 space-y-2 text-sm">{notes.map((n) => <li key={n.id}><strong>v{n.verse}:</strong> {n.body}</li>)}</ul>
           </section>
         )}
-        <p className="mt-6 text-xs text-muted">Texts: King James Version, Berean Standard Bible, American Standard Version, Westminster Leningrad Codex and Textus Receptus — all public domain. Strong&apos;s numbers link each English word to its Hebrew or Greek source word.</p>
+        <p className="mt-6 text-xs text-muted">{tx("Texts: King James Version, Berean Standard Bible, American Standard Version, Westminster Leningrad Codex and Textus Receptus — all public domain. Strong's numbers link each English word to its Hebrew or Greek source word.")}</p>
       </div>
     </>
   );

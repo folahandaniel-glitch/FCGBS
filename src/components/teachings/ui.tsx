@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import { SubjectIcon } from "@/components/ui/subject-icon";
 import Link from "next/link";
 import { BookOpen, Compass, Cpu, Flame, HeartHandshake, Landmark, Megaphone, Sparkles, type LucideIcon } from "lucide-react";
@@ -31,7 +32,8 @@ export function TeachingBanner({ eyebrow, title, colour = "royal", children, ico
   );
 }
 
-export function TeachingCard({ t }: { t: { slug: string; title: string; summary: string | null; level: string; minutes: number; trackSlug: string; trackTitle: string; colour: string; audience: string } }) {
+export async function TeachingCard({ t }: { t: { slug: string; title: string; summary: string | null; level: string; minutes: number; trackSlug: string; trackTitle: string; colour: string; audience: string } }) {
+  const tx = await getWording("Teachings");
   const c = COLOUR[t.colour] ?? COLOUR.royal;
   const lv = LEVELS[t.level] ?? LEVELS.FOUNDATION;
   return (
@@ -39,12 +41,12 @@ export function TeachingCard({ t }: { t: { slug: string; title: string; summary:
       <div className="flex flex-wrap items-center gap-2 text-[0.7rem] font-bold">
         <span className={`rounded-full px-2.5 py-0.5 ${c.soft} ${c.text}`}>{t.trackTitle}</span>
         <span className={`rounded-full px-2.5 py-0.5 ${lv.cls}`}>{lv.label}</span>
-        {t.audience !== "PUBLIC" && <span className="rounded-full bg-navy-800 px-2.5 py-0.5 text-white">Students</span>}
+        {t.audience !== "PUBLIC" && <span className="rounded-full bg-navy-800 px-2.5 py-0.5 text-white">{tx("Students")}</span>}
       </div>
       <span className="mt-3 block"><SubjectIcon title={t.title} /></span>
       <h3 className="mt-3 text-lg font-extrabold leading-snug text-navy-800 group-hover:text-royal-700">{t.title}</h3>
       {t.summary && <p className="mt-1.5 line-clamp-3 text-sm text-ink/75">{t.summary}</p>}
-      <p className="mt-auto pt-3 text-xs font-semibold text-muted">{t.minutes} min read</p>
+      <p className="mt-auto pt-3 text-xs font-semibold text-muted">{t.minutes}{" "}{tx("min read")}</p>
     </Link>
   );
 }

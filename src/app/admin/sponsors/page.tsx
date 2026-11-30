@@ -1,20 +1,26 @@
 import Link from "next/link";
 import { Confirm } from "@/components/admin/row-actions";
 import { ActionForm, SubmitButton } from "@/components/ui/form";
-import { Card, CardHeader, PageHeader, Table, Td, Th, inputClass } from "@/components/ui/primitives";
+import { Alert, Card, CardHeader, PageHeader, Table, Td, Th, inputClass } from "@/components/ui/primitives";
 import { ENQUIRY_STATUSES } from "@/core/partners";
 import { requireStaffPage } from "@/server/http";
+import { getSetting } from "@/server/settings";
 import { listEnquiries } from "@/server/services/partners";
 import { deleteEnquiryAction, updateEnquiryAction } from "./actions";
 
 export default async function SponsorsPage() {
   await requireStaffPage("partners.manage");
   const rows = await listEnquiries();
+  const mailOn = Boolean(process.env.RESEND_API_KEY);
+  const inbox = (await getSetting("institution")).email;
   return (
     <>
       <PageHeader title="Partners & sponsors" description="Everyone who has written from the Partner With Us page. These are personal details: use them only to reply."
         actions={<a href="/api/v1/partners/export" className="rounded-xl bg-navy-800 px-4 py-2 text-sm font-bold text-white">Download list (CSV)</a>} />
       <p className="mb-4 text-sm text-muted">Edit the public page, projects and giving accounts under <Link href="/admin/content/partner" className="font-semibold text-royal-700 underline">Website content → Partners & sponsors</Link>.</p>
+      <div className="mb-4"><Alert tone={mailOn ? "info" : "warning"} title={mailOn ? "Email alerts are on" : "Email alerts are off"}>
+        {mailOn ? `A short notice goes to ${inbox} for each new enquiry.` : "Nothing is emailed yet, so check this page often. To switch alerts on, add RESEND_API_KEY and EMAIL_FROM to the project's settings on Vercel."}
+      </Alert></div>
       <Card>
         <CardHeader title={`Enquiries (${rows.length})`} />
         {rows.length === 0 ? <p className="p-5 text-sm text-muted">No enquiries yet.</p> : (

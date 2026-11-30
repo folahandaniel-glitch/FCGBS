@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import { Alert, ButtonLink } from "@/components/ui/primitives";
 import { Checklist, Hero, Section } from "@/components/site/blocks";
@@ -9,12 +10,13 @@ import { Foundation } from "@/components/site/foundation";
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("admissions"); }
 
 export default async function AdmissionsPage() {
+  const tx = await getWording("Admissions");
   const hero = (await getContent("pageHeroes")).admissions;
   const [a, cfg] = await Promise.all([getContent("admissionsPage"), getSetting("admissions")]);
   return (
     <>
       <Hero eyebrow={hero.kicker} title={a.title}>{a.intro}</Hero>
-      <Section title="How to apply" tone="white">
+      <Section title={tx("How to apply")} tone="white">
         <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {a.steps.map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-line bg-surface p-5">
@@ -24,12 +26,12 @@ export default async function AdmissionsPage() {
             </li>
           ))}
         </ol>
-        <div className="mt-8">{cfg.open ? <ButtonLink href="/apply" variant="gold" size="lg">Create an applicant account</ButtonLink> : <Alert tone="warning" title="Applications are currently closed">Please check back or contact the Admissions Office.</Alert>}</div>
+        <div className="mt-8">{cfg.open ? <ButtonLink href="/apply" variant="gold" size="lg">{tx("Create an applicant account")}</ButtonLink> : <Alert tone="warning" title={tx("Applications are currently closed")}>{tx("Please check back or contact the Admissions Office.")}</Alert>}</div>
       </Section>
-      <Section title="Admission requirements">
+      <Section title={tx("Admission requirements")}>
         <div className="grid gap-6 lg:grid-cols-3">
           {(["CERTIFICATE", "DIPLOMA", "ADVANCED_DIPLOMA"] as const).map((k) => (
-            <div key={k} className="rounded-2xl border border-line bg-white p-5"><h3 className="font-bold text-navy-800">{k === "ADVANCED_DIPLOMA" ? "Advanced Diploma" : k === "DIPLOMA" ? "Diploma" : "Certificate"}</h3><div className="mt-3"><Checklist items={ADMISSION_BY_LEVEL[k]} /></div></div>
+            <div key={k} className="rounded-2xl border border-line bg-white p-5"><h3 className="font-bold text-navy-800">{k === "ADVANCED_DIPLOMA" ? tx("Advanced Diploma") : k === "DIPLOMA" ? tx("Diploma") : tx("Certificate")}</h3><div className="mt-3"><Checklist items={ADMISSION_BY_LEVEL[k]} /></div></div>
           ))}
         </div>
         <p className="mt-5 max-w-3xl text-sm text-muted">{a.requirementsNote}</p>

@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Hero, Section } from "@/components/site/blocks";
@@ -10,6 +11,7 @@ import { Foundation } from "@/components/site/foundation";
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("contact"); }
 
 export default async function ContactPage() {
+  const tx = await getWording("Contact");
   const hero = (await getContent("pageHeroes")).contact;
   const [b, c] = await Promise.all([getBrand(), getContent("contact")]);
   return (
@@ -24,11 +26,11 @@ export default async function ContactPage() {
             <p className="text-muted">{c.hours}</p>
           </div>
           <ActionForm action={contactAction} resetOnSuccess className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2"><TextField label="Your name" name="name" required autoComplete="name" /><TextField label="Email" name="email" type="email" required autoComplete="email" /></div>
-            <TextField label="Subject" name="subject" required />
-            <TextAreaField label="Message" name="message" rows={6} required />
+            <div className="grid gap-4 sm:grid-cols-2"><TextField label={tx("Your name")} name="name" required autoComplete="name" /><TextField label={tx("Email")} name="email" type="email" required autoComplete="email" /></div>
+            <TextField label={tx("Subject")} name="subject" required />
+            <TextAreaField label={tx("Message")} name="message" rows={6} required />
             <div className="hidden" aria-hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
-            <SubmitButton pendingText="Sending…">Send message</SubmitButton>
+            <SubmitButton pendingText={tx("Sending…")}>{tx("Send message")}</SubmitButton>
           </ActionForm>
         </div>
       </Section>

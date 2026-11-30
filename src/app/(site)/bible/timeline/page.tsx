@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BibleBanner, BibleTabs } from "@/components/bible/ui";
@@ -18,6 +19,7 @@ const LEVEL: Record<string, { label: string; cls: string }> = {
 };
 
 export default async function TimelinePage({ searchParams }: { searchParams: Promise<{ era?: string }> }) {
+  const tx = await getWording("Bible tools");
   const { era } = await searchParams;
   const c = await getContent("bibleTimeline");
   const eras = new Map(c.eras.map((e) => [e.key, e]));
@@ -26,11 +28,11 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   const items = era ? c.items.filter((i) => i.era === era) : c.items;
   return (
     <>
-      <BibleBanner eyebrow="Genesis to Revelation" title="Bible Timeline" tone="amber"><p>{c.intro}</p></BibleBanner>
+      <BibleBanner eyebrow={tx("Genesis to Revelation")} title={tx("Bible Timeline")} tone="amber"><p>{c.intro}</p></BibleBanner>
       <BibleTabs active="/bible/timeline" />
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <nav aria-label="Eras" className="mb-8 flex flex-wrap gap-2">
-          <Link href="/bible/timeline" className={`rounded-full px-3.5 py-1.5 text-xs font-bold ring-1 ring-line ${!era ? "bg-navy-800 text-white" : "bg-white text-navy-800 hover:bg-gold-100"}`}>All eras</Link>
+          <Link href="/bible/timeline" className={`rounded-full px-3.5 py-1.5 text-xs font-bold ring-1 ring-line ${!era ? "bg-navy-800 text-white" : "bg-white text-navy-800 hover:bg-gold-100"}`}>{tx("All eras")}</Link>
           {c.eras.map((e) => <Link key={e.key} href={`/bible/timeline?era=${e.key}`} className={`rounded-full px-3.5 py-1.5 text-xs font-bold ring-1 ring-line ${era === e.key ? "bg-navy-800 text-white" : "bg-white text-navy-800 hover:bg-gold-100"}`}>{e.label}</Link>)}
         </nav>
         <ol className="relative space-y-6 border-l-4 border-gold-300 pl-6 sm:pl-8">
@@ -46,11 +48,11 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
                   </header>
                   <div className="space-y-4 p-5 text-sm leading-relaxed sm:text-base">
                     <p>{it.summary}</p>
-                    <p className={`rounded-2xl ${col.soft} p-3`}><b className={col.text}>Theological meaning. </b>{it.theology}</p>
-                    <p className="text-xs text-muted"><b>Books:</b> {it.books}{it.figures && <> · <b>People:</b> {it.figures}</>}</p>
+                    <p className={`rounded-2xl ${col.soft} p-3`}><b className={col.text}>{tx("Theological meaning.")}{" "}</b>{it.theology}</p>
+                    <p className="text-xs text-muted"><b>{tx("Books:")}</b> {it.books}{it.figures && <> · <b>{tx("People:")}</b> {it.figures}</>}</p>
                     {it.evidence.length > 0 && (
                       <details className="rounded-2xl bg-surface p-3" open={it.evidence.some((e) => e.level === "strong")}>
-                        <summary className="cursor-pointer font-bold text-navy-800">Archaeology &amp; history ({it.evidence.length})</summary>
+                        <summary className="cursor-pointer font-bold text-navy-800">{tx("Archaeology & history (")}{it.evidence.length})</summary>
                         <ul className="mt-2 space-y-2">
                           {it.evidence.map((e) => (
                             <li key={e.item} className="text-sm"><span className={`mr-2 rounded-full px-2 py-0.5 text-[0.65rem] font-bold uppercase ${LEVEL[e.level]?.cls}`}>{LEVEL[e.level]?.label}</span><b>{e.item}.</b> {e.note}</li>
@@ -58,7 +60,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
                         </ul>
                       </details>
                     )}
-                    <MaterialList items={files.filter((m) => m.place === `timeline:${it.id}`)} title="Files & links" />
+                    <MaterialList items={files.filter((m) => m.place === `timeline:${it.id}`)} title={tx("Files & links")} />
                     <div className="flex flex-wrap gap-2">
                       {it.refs.map((r) => { const p = resolveRef(r); return p ? <Link key={r} href={p.href} className="rounded-full bg-royal-50 px-3 py-1 text-xs font-bold text-royal-700 hover:bg-royal-100">{p.label}</Link> : <span key={r} className="rounded-full bg-surface px-3 py-1 text-xs">{r}</span>; })}
                     </div>
@@ -69,7 +71,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
           })}
         </ol>
         <p className="mt-8 rounded-2xl bg-gold-50 p-4 text-xs text-ink/80">{c.note}</p>
-        <p className="mt-3 text-sm"><Link href="/questions" className="font-bold text-royal-700 underline">Explore the Hard Questions →</Link></p>
+        <p className="mt-3 text-sm"><Link href="/questions" className="font-bold text-royal-700 underline">{tx("Explore the Hard Questions →")}</Link></p>
       </div>
     </>
   );

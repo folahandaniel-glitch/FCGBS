@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> { return seoMetadata
 
 
 export default async function QuestionsHome({ searchParams }: { searchParams: Promise<{ q?: string; c?: string }> }) {
+  const tx = await getWording("Hard Questions");
   const hero = (await getContent("pageHeroes")).questions;
   const sp = await searchParams;
   const q = (sp.q ?? "").slice(0, 80).trim();
@@ -26,15 +28,15 @@ export default async function QuestionsHome({ searchParams }: { searchParams: Pr
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-300">{hero.kicker}</p>
           <h1 className="mt-1 max-w-3xl font-display text-3xl font-bold sm:text-5xl">{hero.title}</h1>
           <p className="mt-3 max-w-2xl text-white/90">{hero.intro}</p>
-          <form className="mt-5 flex max-w-xl gap-2" role="search"><input name="q" defaultValue={q} placeholder={hero.searchPlaceholder} aria-label="Search questions" className="min-w-0 flex-1 rounded-xl border-0 px-4 py-3 text-ink shadow-lift" /><button className="rounded-xl bg-gold-500 px-5 py-3 text-sm font-bold text-navy-900 shadow-lift hover:bg-gold-400">Search</button></form>
+          <form className="mt-5 flex max-w-xl gap-2" role="search"><input name="q" defaultValue={q} placeholder={hero.searchPlaceholder} aria-label="Search questions" className="min-w-0 flex-1 rounded-xl border-0 px-4 py-3 text-ink shadow-lift" /><button className="rounded-xl bg-gold-500 px-5 py-3 text-sm font-bold text-navy-900 shadow-lift hover:bg-gold-400">{tx("Search")}</button></form>
         </div>
       </section>
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
         <nav aria-label="Categories" className="flex flex-wrap gap-2">
-          <Link href="/questions" className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${!c ? "bg-navy-800 text-white" : "bg-white ring-1 ring-line hover:bg-royal-50"}`}>All</Link>
+          <Link href="/questions" className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${!c ? "bg-navy-800 text-white" : "bg-white ring-1 ring-line hover:bg-royal-50"}`}>{tx("All")}</Link>
           {cats.map((x) => <Link key={x.name} href={`/questions?c=${encodeURIComponent(x.name)}`} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${c === x.name ? "bg-navy-800 text-white" : "bg-white ring-1 ring-line hover:bg-royal-50"}`}>{x.name} <span className="opacity-60">{x.count}</span></Link>)}
         </nav>
-        {items.length === 0 && <p className="text-muted">No questions found. Try a shorter word.</p>}
+        {items.length === 0 && <p className="text-muted">{tx("No questions found. Try a shorter word.")}</p>}
         {groups.map((g, gi) => (
           <section key={g} aria-labelledby={`g${gi}`}>
             <h2 id={`g${gi}`} className="mb-3 font-display text-2xl font-bold text-navy-800">{g}</h2>

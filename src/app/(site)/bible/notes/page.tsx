@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "My Bible notes", robots: { index: fa
 const HL: Record<string, string> = { yellow: "bg-yellow-200", green: "bg-emerald-200", blue: "bg-sky-200", pink: "bg-pink-200", orange: "bg-orange-200" };
 
 export default async function NotesPage() {
+  const tx = await getWording("Bible tools");
   const s = await getSession();
   if (!s || s.mfaPending) redirect("/login?next=/bible/notes");
   const rows = await getDb().select().from(bibleNotes).where(and(eq(bibleNotes.userId, s.user.id))).orderBy(desc(bibleNotes.updatedAt)).limit(300);
@@ -23,7 +25,7 @@ export default async function NotesPage() {
   const section = (title: string, kind: string) => (
     <section key={kind}>
       <h2 className="mb-3 font-display text-xl font-bold text-navy-800">{title} ({group(kind).length})</h2>
-      {group(kind).length === 0 ? <p className="text-sm text-muted">Nothing here yet. Open a chapter and tap a verse number.</p> : (
+      {group(kind).length === 0 ? <p className="text-sm text-muted">{tx("Nothing here yet. Open a chapter and tap a verse number.")}</p> : (
         <ul className="space-y-3">{group(kind).map((r) => (
           <li key={r.id} className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-line">
             <Link href={link(r)} className="text-sm font-extrabold text-royal-700 hover:underline">{ref(r)}</Link>
@@ -36,7 +38,7 @@ export default async function NotesPage() {
   );
   return (
     <>
-      <BibleBanner eyebrow="Private to you" title="My notes, highlights & bookmarks" tone="amber" />
+      <BibleBanner eyebrow={tx("Private to you")} title={tx("My notes, highlights & bookmarks")} tone="amber" />
       <BibleTabs active="/bible/notes" />
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-8 sm:px-6">
         {section("Notes", "NOTE")}

@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import Link from "next/link";
 import { BookOpen, KeyRound, Languages, Search } from "lucide-react";
 import { COLOUR } from "@/components/bible/colours";
@@ -6,6 +7,7 @@ import { listTracks } from "@/server/services/teachings";
 
 /** Homepage band: the Bible Hub tools and the teaching tracks, in colour. Both open with an access code. */
 export async function HomeLearn() {
+  const tx = await getWording("Home page");
   const tracks = await listTracks();
   const tools = [
     { href: "/bible", t: "Bible reader", d: "KJV, BSB, ASV, Hebrew and Greek", Icon: BookOpen, c: "from-royal-500 to-navy-800" },
@@ -16,9 +18,9 @@ export async function HomeLearn() {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-violet-100 via-sky-100 to-amber-100">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-600">Learn the Word of God</p>
-        <h2 className="mt-1 max-w-3xl font-display text-3xl font-bold text-navy-800 sm:text-4xl">Study the Bible, Hebrew and Greek — and teachings that build the Church</h2>
-        <p className="mt-3 max-w-3xl text-muted">Apostolic, pastoral, evangelical and prophetic teachings, revival and reformation, Kingdom enterprise and technology for ministry — original, Scripture-centred and light on data.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-600">{tx("Learn the Word of God")}</p>
+        <h2 className="mt-1 max-w-3xl font-display text-3xl font-bold text-navy-800 sm:text-4xl">{tx("Study the Bible, Hebrew and Greek — and teachings that build the Church")}</h2>
+        <p className="mt-3 max-w-3xl text-muted">{tx("Apostolic, pastoral, evangelical and prophetic teachings, revival and reformation, Kingdom enterprise and technology for ministry — original, Scripture-centred and light on data.")}</p>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {tools.map(({ href, t, d, Icon, c }) => (
             <Link key={href} href={href} prefetch={false} className={`group flex items-center gap-4 rounded-2xl bg-gradient-to-br ${c} p-4 text-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lift`}>
@@ -36,7 +38,7 @@ export async function HomeLearn() {
                 <li key={t.id}>
                   <Link href={`/teachings/${t.slug}`} prefetch={false} className={`flex h-full items-start gap-3 rounded-2xl bg-white p-4 shadow-card ring-1 ${c.ring} transition hover:-translate-y-0.5 hover:shadow-lift`}>
                     <span className={`grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${c.grad} text-white`}><Icon className="size-5" aria-hidden /></span>
-                    <span><span className="block font-bold text-navy-800">{t.title}</span><span className="text-xs text-muted">{t.count} teachings</span></span>
+                    <span><span className="block font-bold text-navy-800">{t.title}</span><span className="text-xs text-muted">{t.count}{" "}{tx("teachings")}</span></span>
                   </Link>
                 </li>
               );

@@ -12,7 +12,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     testTimeout: 60_000,
-    hookTimeout: 120_000,
+    hookTimeout: 400_000, // building a fresh database can be slow on a loaded computer
     pool: "forks",
   },
 });

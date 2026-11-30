@@ -1,3 +1,4 @@
+import { getWording } from "@/server/services/content";
 import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,6 +11,7 @@ import { PartnerForm } from "./partner-form";
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("partner"); }
 
 export default async function PartnerPage() {
+  const tx = await getWording("Partner pages");
   const [c, b] = await Promise.all([getContent("partner"), getBrand()]);
   return (
     <>
@@ -25,7 +27,7 @@ export default async function PartnerPage() {
               <span className="mb-3 flex items-center justify-between"><SubjectIcon title={p.title} size="lg" /><span className="text-xs font-bold text-gold-600">S/N {i + 1}</span></span>
               <h3 className="mt-1 text-lg font-bold text-navy-800">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{p.summary}</p>
-              <Link href={`/partner/${p.slug}`} className="mt-auto pt-4 text-sm font-bold text-royal-700 hover:underline">Read the vision and partner →</Link>
+              <Link href={`/partner/${p.slug}`} className="mt-auto pt-4 text-sm font-bold text-royal-700 hover:underline">{tx("Read the vision and partner →")}</Link>
             </li>
           ))}
         </ol>
@@ -40,7 +42,7 @@ export default async function PartnerPage() {
           <div data-copyable className="space-y-4">
             <Alert tone="info" title={c.givingTitle}>{c.givingNote}</Alert>
             {c.givingAccounts.map((a) => <div key={a.label} className="rounded-2xl border border-line bg-surface p-4"><p className="font-bold text-navy-800">{a.label}</p><p className="whitespace-pre-line text-sm">{a.details}</p></div>)}
-            <p className="text-sm"><span className="font-semibold">Phone:</span> <a className="text-royal-700 underline" href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a><br /><span className="font-semibold">Email:</span> <a className="break-all text-royal-700 underline" href={`mailto:${b.email}`}>{b.email}</a></p>
+            <p className="text-sm"><span className="font-semibold">{tx("Phone:")}</span> <a className="text-royal-700 underline" href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a><br /><span className="font-semibold">{tx("Email:")}</span> <a className="break-all text-royal-700 underline" href={`mailto:${b.email}`}>{b.email}</a></p>
           </div>
           <PartnerForm c={c} />
         </div>

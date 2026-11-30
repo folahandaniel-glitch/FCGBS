@@ -13,6 +13,8 @@ import { BIBLE_LANGUAGES } from "./bible-languages";
 import { BIBLE_TIMELINE } from "./bible-timeline";
 import { PARTNER } from "./partner";
 import { FOUNDATIONS } from "./foundations";
+import { WORDING } from "./wording";
+import { ICON_RULES } from "./icons";
 
 export interface Slide {
   title: string;
@@ -99,6 +101,14 @@ export const CONTENT_DEFAULTS = {
 
   partner: PARTNER,
   foundations: FOUNDATIONS,
+  wording: WORDING,
+  icons: ICON_RULES,
+  ministryLinks: {
+    items: [
+      { label: "← Fodan Portal", href: "https://fgo-portal.vercel.app", inMenu: true },
+      { label: "Fodan Gospel Outreach", href: "https://fodan-gospel-outreach.vercel.app", inMenu: false },
+    ] as { label: string; href: string; inMenu: boolean }[],
+  },
 
   seo: {
     partner: { title: "Partner With Us: Sponsor Gospel Outreach, Schools & Hospitals", description: "Partner with Fodan Gospel Outreach to take the Gospel to rural and urban communities and build a ministry secretariat, hospitals, schools and farms." },
@@ -396,6 +406,9 @@ export const CONTENT_DEFAULTS = {
 export type ContentKey = keyof typeof CONTENT_DEFAULTS;
 
 export const CONTENT_LABELS: Record<ContentKey, { label: string; group: string; help: string }> = {
+  wording: { label: "Page wording", group: "Pages", help: "Headings, buttons, form labels and short lines on the public pages, grouped by page." },
+  icons: { label: "Illustrative icons", group: "Site-wide", help: "Which picture books, courses and studies get, chosen by words in the title." },
+  ministryLinks: { label: "Ministry links", group: "Site-wide", help: "The Fodan Portal and Fodan Gospel Outreach buttons in the menu and footer." },
   partner: { label: "Partners & sponsors", group: "Site-wide", help: "The Partner With Us page, its projects, giving details (add official accounts here) and the homepage partnership banner." },
   foundations: { label: "Biblical foundations", group: "Pages", help: "The exegetical teaching shown near the foot of each public page. Remove a page's passages to hide it." },
   seoSite: { label: "Search engines (site-wide)", group: "Site-wide", help: "Keywords, the default description and the verification codes from Google Search Console and Bing Webmaster Tools." },
