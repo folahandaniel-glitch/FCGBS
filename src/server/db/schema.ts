@@ -232,6 +232,23 @@ export const settings = pgTable("settings", {
   updatedAt: updatedAt(),
 });
 
+/** Expressions of interest from would-be partners and sponsors. Personal data: only for those with partners.manage. */
+export const partnerEnquiries = pgTable("partner_enquiries", {
+  id: id(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  country: text("country").notNull(),
+  organisation: text("organisation"),
+  ways: text("ways").notNull().default(""),
+  project: text("project"),
+  message: text("message"),
+  status: text("status").notNull().default("NEW"),
+  note: text("note"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
 export const contentBlocks = pgTable("content_blocks", {
   id: id(),
   key: text("key").notNull().unique(),

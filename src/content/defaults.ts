@@ -11,6 +11,8 @@ import { BIBLE_TOPICS, type BibleTopic } from "./bible-topics";
 import { BIBLE_PLANS, type ReadingPlan } from "./bible-plans";
 import { BIBLE_LANGUAGES } from "./bible-languages";
 import { BIBLE_TIMELINE } from "./bible-timeline";
+import { PARTNER } from "./partner";
+import { FOUNDATIONS } from "./foundations";
 
 export interface Slide {
   title: string;
@@ -88,35 +90,46 @@ export const CONTENT_DEFAULTS = {
     bible: { kicker: "Study the Word", title: "Bible, Concordance & Original Languages", searchPlaceholder: "John 3:16, Psalm 23, or a word such as “grace”" },
   },
 
+  seoSite: {
+    keywords: "Bible school online, Christian theological education, ministry training Africa, Nigeria Bible college, Fodan Gospel Outreach, partner with a ministry, sponsor gospel outreach, missions sponsorship, apostolic and prophetic training, Christian books",
+    siteDescription: "Fodan Christian Global Bible School, under Fodan Gospel Outreach: online Bible and ministry training, free teachings and partnership for gospel outreach.",
+    googleVerification: "" as string,
+    bingVerification: "" as string,
+  },
+
+  partner: PARTNER,
+  foundations: FOUNDATIONS,
+
   seo: {
+    partner: { title: "Partner With Us: Sponsor Gospel Outreach, Schools & Hospitals", description: "Partner with Fodan Gospel Outreach to take the Gospel to rural and urban communities and build a ministry secretariat, hospitals, schools and farms." },
     home: { title: "", description: "" },
-    about: { title: "About FCGBS", description: "" },
-    admissions: { title: "Admissions & How to Apply", description: "" },
+    about: { title: "About FCGBS", description: "About Fodan Christian Global Bible School, a Scripture-centred ministry training school under Fodan Gospel Outreach." },
+    admissions: { title: "Admissions & How to Apply", description: "How to apply to FCGBS for Certificate, Diploma and Advanced Diploma ministry programmes studied online." },
     bible: { title: "Bible, Concordance, Hebrew & Greek", description: "Read the Bible free in the KJV, BSB, ASV, Hebrew and Greek. Tap any KJV word to see its Strong's Hebrew or Greek source, search the concordance and study by topic." },
     bibleLanguages: { title: "Learn Biblical Hebrew & Greek", description: "Hebrew and Greek alphabets, pronunciation and word studies for ministers, with links to the lexicon and the verses." },
-    biblePlans: { title: "Bible Reading Plans", description: "" },
+    biblePlans: { title: "Bible Reading Plans", description: "Bible reading plans you can follow at your own pace." },
     bibleSearch: { title: "Bible Concordance", description: "Search every verse of the Bible by word or phrase." },
     bibleStrongs: { title: "Hebrew & Greek Lexicon (Strong's)", description: "Search Strong's Hebrew and Greek dictionary by number, original word, transliteration or English meaning." },
     bibleTimeline: { title: "Bible Timeline", description: "A Genesis-to-Revelation timeline with theological explanation and graded archaeological evidence." },
     bibleTopics: { title: "Bible Topics", description: "Topical Bible study: salvation, prayer, the Holy Spirit, revival, apostolic and prophetic ministry, stewardship and more." },
-    contact: { title: "Contact", description: "" },
-    courses: { title: "Courses", description: "" },
-    departments: { title: "Departments", description: "" },
-    faculty: { title: "Faculty", description: "" },
-    faq: { title: "FAQs", description: "" },
-    fivefold: { title: "Fivefold Ministry Development Framework", description: "" },
-    kingdomEnterprise: { title: "Kingdom Enterprise & Financial Stewardship", description: "" },
-    leadership: { title: "Founder & Leadership", description: "" },
-    library: { title: "Digital Library", description: "" },
-    ministryFormation: { title: "Ministry Formation", description: "" },
-    news: { title: "News & Events", description: "" },
-    programmes: { title: "Academic Programmes", description: "" },
+    contact: { title: "Contact", description: "Contact Fodan Christian Global Bible School for admissions, study questions, prayer or partnership." },
+    courses: { title: "Courses", description: "Browse Bible, theology, ministry, technology and Kingdom enterprise courses with outlines and reading lists." },
+    departments: { title: "Departments", description: "The academic departments of Fodan Christian Global Bible School and the courses each one offers." },
+    faculty: { title: "Faculty", description: "The teaching staff of FCGBS and what the school expects of those who teach the Word." },
+    faq: { title: "FAQs", description: "Answers to common questions about studying, admissions, access codes and certificates at FCGBS." },
+    fivefold: { title: "Fivefold Ministry Development Framework", description: "Apostolic, prophetic, evangelistic, pastoral and teaching studies taught with character and accountability." },
+    kingdomEnterprise: { title: "Kingdom Enterprise & Financial Stewardship", description: "Biblical stewardship, tent-making and enterprise skills so that ministers can serve with integrity." },
+    leadership: { title: "Founder & Leadership", description: "The founder and leadership of Fodan Christian Global Bible School." },
+    library: { title: "Digital Library", description: "The FCGBS digital library of study guides, lecture notes and lawful reading links." },
+    ministryFormation: { title: "Ministry Formation", description: "Practicum, mentoring and spiritual formation that shape ministers, not only inform them." },
+    news: { title: "News & Events", description: "News, announcements and events from Fodan Christian Global Bible School and its ministry." },
+    programmes: { title: "Academic Programmes", description: "Certificate, Diploma and Advanced Diploma programmes in theology and ministry, with course structures." },
     questions: { title: "Hard Questions", description: "Difficult and disputed questions answered exegetically, genealogically, archaeologically, apostolically, prophetically and theologically." },
-    statementOfFaith: { title: "Statement of Faith", description: "" },
+    statementOfFaith: { title: "Statement of Faith", description: "What we believe: Scripture, the Triune God, salvation in Christ, the Holy Spirit, the Church and the Kingdom." },
     teachings: { title: "Teachings — Apostolic, Pastoral, Evangelical, Prophetic, Revival", description: "Free, original, Scripture-based teachings on apostolic, pastoral, evangelical and prophetic ministry, revival and reformation, Kingdom enterprise and foundations of faith. Download as Word, PowerPoint or PDF." },
-    technologyHub: { title: "Technology Hub", description: "" },
-    verify: { title: "Verify a Certificate", description: "" },
-    visionMission: { title: "Vision, Mission & Values", description: "" },
+    technologyHub: { title: "Technology Hub", description: "Digital, media and AI skills for ministers, taught for basic phones and weak connections." },
+    verify: { title: "Verify a Certificate", description: "Confirm that an FCGBS certificate is genuine by its number or QR code." },
+    visionMission: { title: "Vision, Mission & Values", description: "The vision, mission and core values of Fodan Christian Global Bible School." },
   },
 
   carousel: {
@@ -383,11 +396,14 @@ export const CONTENT_DEFAULTS = {
 export type ContentKey = keyof typeof CONTENT_DEFAULTS;
 
 export const CONTENT_LABELS: Record<ContentKey, { label: string; group: string; help: string }> = {
+  partner: { label: "Partners & sponsors", group: "Site-wide", help: "The Partner With Us page, its projects, giving details (add official accounts here) and the homepage partnership banner." },
+  foundations: { label: "Biblical foundations", group: "Pages", help: "The exegetical teaching shown near the foot of each public page. Remove a page's passages to hide it." },
+  seoSite: { label: "Search engines (site-wide)", group: "Site-wide", help: "Keywords, the default description and the verification codes from Google Search Console and Bing Webmaster Tools." },
   nav: { label: "Main menu & header buttons", group: "Site-wide", help: "Public navigation links and the Sign in / Apply now buttons." },
   footer: { label: "Footer", group: "Site-wide", help: "Footer link columns, legal links, login buttons and the disclaimer line." },
   pageHeadings: { label: "Page headings", group: "Pages", help: "The small heading, title and introduction at the top of Courses, Departments, Faculty, FAQs, News, Programmes, Statement of Faith and Vision & Mission." },
   pageHeroes: { label: "Page hero text (other pages)", group: "Pages", help: "The small heading above each page title on About, Admissions, Contact, Fivefold Ministry, Leadership, Library, Ministry Formation, Policies and Verify, plus the full hero (heading, intro, search box text) of Hard Questions, Teachings and Bible." },
-  seo: { label: "Search-engine titles & descriptions", group: "Site-wide", help: "The page title (browser tab and Google) and meta description for each public page. Leave a description empty to omit it; leave a title empty to use the original. Home: leave empty to use the school name and tagline." },
+  seo: { label: "Search-engine titles & descriptions", group: "Site-wide", help: "The page title (browser tab and Google) and meta description for each public page. Leave a title or description empty to use the original. Home: leave empty to use the school name and tagline." },
   carousel: { label: "Homepage carousel (announcements)", group: "Homepage", help: "Animated slides at the top of the homepage. Add announcements, events, images and links." },
   home: { label: "Homepage text", group: "Homepage", help: "Hero, audience, features and call-to-action text." },
   about: { label: "About FCGBS", group: "Institution", help: "About page and relationship with Fodan Gospel Outreach." },

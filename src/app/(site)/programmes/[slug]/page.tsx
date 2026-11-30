@@ -45,14 +45,14 @@ export default async function ProgrammePage({ params }: { params: Promise<{ slug
           return (
             <div key={t} className="mb-6 overflow-x-auto">
               <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-gold-600">Year {y} · Semester {s}</h3>
-              <table className="w-full min-w-[420px] text-left text-sm"><tbody>{core.filter((c) => `${c.year}-${c.semester}` === t).map(row)}</tbody></table>
+              <table className="sn w-full min-w-[420px] text-left text-sm"><tbody>{core.filter((c) => `${c.year}-${c.semester}` === t).map(row)}</tbody></table>
             </div>
           );
         })}
         {electives.length > 0 && (
           <div className="overflow-x-auto">
             <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-gold-600">Electives (choose in consultation with your advisor)</h3>
-            <table className="w-full min-w-[420px] text-left text-sm"><tbody>{electives.map(row)}</tbody></table>
+            <table className="sn w-full min-w-[420px] text-left text-sm"><tbody>{electives.map(row)}</tbody></table>
           </div>
         )}
       </Section>

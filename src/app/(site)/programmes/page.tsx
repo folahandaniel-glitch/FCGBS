@@ -1,8 +1,10 @@
+import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { listProgrammes } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("programmes"); }
 
@@ -19,6 +21,7 @@ export default async function ProgrammesPage() {
             {all.filter((p) => p.levelKey === key).map((p) => (
               <Link key={p.id} href={`/programmes/${p.slug}`} className="group rounded-2xl border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
                 <p className="text-xs font-bold uppercase tracking-wide text-gold-600">{p.code} · {p.months} months</p>
+                <span className="mt-2 block"><SubjectIcon title={p.name.replace(/^(Certificate|Diploma|Advanced Diploma) in /, "")} /></span>
                 <h3 className="mt-1 font-bold text-navy-800 group-hover:text-royal-700">{p.name}</h3>
                 <p className="mt-2 line-clamp-3 text-sm text-muted">{p.description}</p>
                 <p className="mt-3 text-xs font-semibold text-navy-700">{p.minCredits} credit units</p>
@@ -27,6 +30,7 @@ export default async function ProgrammesPage() {
           </div>
         </Section>
       ))}
+      <Foundation page="programmes" />
     </>
   );
 }

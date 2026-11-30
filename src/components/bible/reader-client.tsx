@@ -55,7 +55,8 @@ export function ReaderClient({ children, book, chapter, label, signedIn, hasStro
   const copy = async () => {
     if (sel == null) return;
     const txt = `${verseEl(sel)?.innerText.trim() ?? ""} — ${label}:${sel}`;
-    try { await navigator.clipboard.writeText(txt); setMsg("Copied."); } catch { setMsg("Copy is not available here."); }
+    if (document.documentElement.dataset.save !== "yes") { window.dispatchEvent(new Event("fcgbs:save-denied")); return; }
+    try { await navigator.clipboard.writeText(`${txt}\n— FCGBS Bible, ${location.href}`); setMsg("Copied."); } catch { setMsg("Copy is not available here."); }
   };
   const mark = (kind: "NOTE" | "HIGHLIGHT" | "BOOKMARK", extra: { color?: string; body?: string; remove?: boolean } = {}) => {
     if (sel == null) return;
@@ -79,7 +80,7 @@ export function ReaderClient({ children, book, chapter, label, signedIn, hasStro
         <button type="button" className={btn} onClick={() => bump(0.1)} aria-label="Larger text">A+</button>
         {hasStrongs && <button type="button" className={`${btn} ${tags ? "!bg-royal-600 !text-white" : ""}`} onClick={flip} aria-pressed={tags}>Strong&apos;s words</button>}
         <button type="button" className={`${btn} ${speaking ? "!bg-gold-500 !text-navy-900" : ""}`} onClick={listen}>{speaking ? "■ Stop" : "▶ Listen"}</button>
-        <button type="button" className={btn} onClick={() => window.print()}>Print</button>
+        <button type="button" className={btn} onClick={() => (document.documentElement.dataset.save === "yes" ? window.print() : window.dispatchEvent(new Event("fcgbs:save-denied")))}>Print</button>
       </div>
       <div ref={root} onClick={onClick} onKeyDown={onKey} data-tags={tags ? "on" : "off"} style={{ fontSize: `${size}rem` }} className="bible-text">
         {children}

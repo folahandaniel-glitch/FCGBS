@@ -11,6 +11,7 @@ export const LIMITS = {
   upload: { max: 40, windowSec: 60 * 60 },
   verify: { max: 40, windowSec: 10 * 60 },
   contact: { max: 5, windowSec: 60 * 60 },
+  partner: { max: 5, windowSec: 60 * 60 },
   ai: { max: 20, windowSec: 60 * 60 },
   examSave: { max: 900, windowSec: 10 * 60 },
   export: { max: 40, windowSec: 60 * 60 },

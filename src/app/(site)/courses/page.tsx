@@ -1,9 +1,11 @@
+import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { inputClass } from "@/components/ui/primitives";
 import { listCourses, listDepartments } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("courses"); }
 
@@ -26,6 +28,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           {courses.map((c) => (
             <Link key={c.id} href={`/courses/${c.code}`} className="rounded-2xl border border-line bg-white p-4 shadow-card transition hover:shadow-lift">
               <p className="font-mono text-xs font-bold text-royal-700">{c.code} · {c.credits} credits · Level {c.levelRank}</p>
+              <span className="mt-2 block"><SubjectIcon title={c.title} /></span>
               <h3 className="mt-1 font-bold text-navy-800">{c.title}</h3>
               <p className="mt-1 line-clamp-2 text-sm text-muted">{c.description}</p>
               <p className="mt-2 text-xs font-semibold text-gold-600">{c.department}</p>
@@ -34,6 +37,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         </div>
         {courses.length === 0 && <p className="py-10 text-center text-muted">No courses match your search.</p>}
       </Section>
+      <Foundation page="courses" />
     </>
   );
 }

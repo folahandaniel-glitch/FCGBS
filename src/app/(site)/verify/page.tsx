@@ -6,6 +6,7 @@ import { reqCtx } from "@/server/http";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { verifyDocument } from "@/server/services/verify";
 import { toPublicError } from "@/server/errors";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("verify", { robots: { index: true } }); }
 
@@ -32,6 +33,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
           {result && <VerifyResult v={result} />}
         </div>
       </Section>
+      <Foundation page="verify" />
     </>
   );
 }

@@ -60,7 +60,7 @@ export default async function BookPage({ params }: Props) {
             </div>
           ) : (
             <>
-              <div className="rounded-3xl bg-gradient-to-br from-gold-50 to-white p-5 shadow-card ring-1 ring-gold-400/40">
+              <div data-copyable className="rounded-3xl bg-gradient-to-br from-gold-50 to-white p-5 shadow-card ring-1 ring-gold-400/40">
                 <h2 className="font-extrabold text-navy-800">How to buy{b.price ? ` · ${b.price}` : ""}</h2>
                 <p className="mt-2 whitespace-pre-line text-sm">{b.howToBuy || DEFAULT_HOW_TO_BUY}</p>
               </div>

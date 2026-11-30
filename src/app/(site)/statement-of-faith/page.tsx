@@ -3,6 +3,7 @@ import { Hero, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { Markdown } from "@/components/markdown";
 import { getPolicy } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("statementOfFaith"); }
 
@@ -20,6 +21,7 @@ export default async function FaithPage() {
           </>
         ) : <p className="text-muted">The Statement of Faith has not yet been published.</p>}
       </Section>
+      <Foundation page="statementOfFaith" />
     </>
   );
 }

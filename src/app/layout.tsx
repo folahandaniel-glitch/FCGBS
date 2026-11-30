@@ -6,16 +6,20 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { ServiceWorker } from "@/components/service-worker";
 import { getBrand } from "@/server/brand";
+import { getContent } from "@/server/services/content";
 
 // One display face, one weight: the only web font downloaded. Body text uses the device's own font (fast, no data).
 const display = Playfair_Display({ subsets: ["latin"], weight: ["700"], variable: "--font-display-face", display: "swap", preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const b = await getBrand();
+  const [b, site] = await Promise.all([getBrand(), getContent("seoSite")]);
   return {
     metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
     title: { default: `${b.name} (${b.shortName}) — ${b.tagline}`, template: `%s · ${b.shortName}` },
-    description: `${b.name}: a Christ-centred, Scripture-centred Bible school offering Certificate, Diploma and Advanced Diploma programmes, ministry formation, the Fivefold Ministry framework, a Technology Hub and Kingdom Enterprise training. Operating within the vision of ${b.parentMinistry}.`,
+    description: site.siteDescription,
+    keywords: site.keywords.split(",").map((k) => k.trim()).filter(Boolean),
+    verification: { ...(site.googleVerification ? { google: site.googleVerification.trim() } : {}), ...(site.bingVerification ? { other: { "msvalidate.01": site.bingVerification.trim() } } : {}) },
+    twitter: { card: "summary_large_image" },
     applicationName: b.shortName,
     manifest: "/manifest.webmanifest",
     openGraph: { title: b.name, description: b.tagline, siteName: b.name, images: [{ url: b.ogUrl, alt: `${b.name} logo` }], type: "website" },

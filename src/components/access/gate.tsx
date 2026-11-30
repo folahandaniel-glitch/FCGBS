@@ -42,7 +42,7 @@ export async function AccessGate({ feature, gate, returnTo }: { feature: Feature
           )}
           <div className="flex items-start gap-3 rounded-2xl bg-gold-50 p-4 text-sm ring-1 ring-gold-400/40">
             <KeyRound className="mt-0.5 size-5 shrink-0 text-gold-600" aria-hidden />
-            <div><p className="font-bold text-navy-800">Need an access code?</p><p className="text-ink/80">{note}{contact && <> Contact the school: <strong>{contact}</strong>.</>}</p></div>
+            <div data-copyable><p className="font-bold text-navy-800">Need an access code?</p><p className="text-ink/80">{note}{contact && <> Contact the school: <strong>{contact}</strong>.</>}</p></div>
           </div>
         </div>
       </div>

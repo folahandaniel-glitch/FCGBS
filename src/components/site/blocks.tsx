@@ -1,3 +1,4 @@
+import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { ReactNode } from "react";
 import { cx } from "../ui/primitives";
 
@@ -32,7 +33,8 @@ export function Section({ title, subtitle, children, tone = "plain", className }
 export function InfoCard({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
   return (
     <div className="tint-card relative overflow-hidden rounded-2xl border border-white p-5 transition hover:-translate-y-0.5">
-      <h3 className="font-bold text-navy-800">{title}</h3>
+      <SubjectIcon title={title} />
+      <h3 className="mt-3 font-bold text-navy-800">{title}</h3>
       {text && <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>}
       {children}
     </div>

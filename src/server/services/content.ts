@@ -72,11 +72,18 @@ export async function resetContent(actor: Actor, key: ContentKey, ctx: ReqCtx) {
 
 export type SeoKey = keyof (typeof CONTENT_DEFAULTS)["seo"];
 
-/** Page title/description from Admin > Website content > Search-engine titles. Empty title falls back to the original wording; empty description is omitted. */
+const SEO_PATHS: Partial<Record<SeoKey, string>> = {
+  partner: "/partner", about: "/about", admissions: "/admissions", bible: "/bible", bibleLanguages: "/bible/languages", biblePlans: "/bible/plans", bibleSearch: "/bible/search", bibleStrongs: "/bible/strongs", bibleTimeline: "/bible/timeline", bibleTopics: "/bible/topics",
+  contact: "/contact", courses: "/courses", departments: "/departments", faculty: "/faculty", faq: "/faq", fivefold: "/fivefold-ministry", kingdomEnterprise: "/kingdom-enterprise", leadership: "/leadership", library: "/library", ministryFormation: "/ministry-formation",
+  news: "/news", programmes: "/programmes", questions: "/questions", statementOfFaith: "/statement-of-faith", teachings: "/teachings", technologyHub: "/technology-hub", verify: "/verify", visionMission: "/vision-mission",
+};
+
+/** Page title/description from Admin > Website content > Search-engine titles, with the canonical address and sharing card. */
 export async function seoMetadata(key: SeoKey, extra: Metadata = {}): Promise<Metadata> {
   const s = (await getContent("seo"))[key];
   const d = CONTENT_DEFAULTS.seo[key];
   const title = s?.title?.trim() || d.title;
-  const description = s?.description?.trim() || undefined;
-  return { ...extra, title, ...(description ? { description } : {}) };
+  const description = s?.description?.trim() || d.description || undefined;
+  const url = SEO_PATHS[key];
+  return { ...extra, title, ...(description ? { description } : {}), ...(url ? { alternates: { canonical: url } } : {}), openGraph: { title, ...(description ? { description } : {}), ...(url ? { url } : {}), type: "website" } };
 }

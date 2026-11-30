@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Hero, Prose, Section } from "@/components/site/blocks";
 import { getBrand } from "@/server/brand";
 import { getContent, seoMetadata } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("leadership"); }
 
@@ -23,7 +24,7 @@ export default async function LeadershipPage() {
       </Section>
       <Section title="Leadership" subtitle={l.intro}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {l.members.map((m, i) => (
+          {l.members.filter((m) => m.name.trim() && !/^to be announced$/i.test(m.name.trim())).map((m, i) => (
             <div key={i} className="rounded-2xl border border-line bg-white p-5 text-center shadow-card">
               {m.photoAssetId && <img src={`/api/v1/assets/${m.photoAssetId}`} alt={m.name} loading="lazy" className="mx-auto mb-3 size-24 rounded-full object-cover" />}
               <p className="font-bold text-navy-800">{m.name}</p>
@@ -33,6 +34,7 @@ export default async function LeadershipPage() {
           ))}
         </div>
       </Section>
+      <Foundation page="leadership" />
     </>
   );
 }

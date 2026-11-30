@@ -14,6 +14,7 @@ export const PERMISSIONS = {
   "codes.manage": { group: "Access codes", description: "Suspend, revoke, restore and adjust access codes and access periods" },
   // Public website & content
   "content.manage": { group: "Website & Content", description: "Edit public pages, carousel, news, events, FAQs and announcements" },
+  "partners.manage": { group: "Website & Content", description: "See partnership and sponsorship enquiries and follow them up" },
   "content.publish": { group: "Website & Content", description: "Publish content (otherwise it stays Draft/Review)" },
   "media.manage": { group: "Website & Content", description: "Upload and replace logo, pictures and media" },
   "policies.manage": { group: "Governance", description: "Draft institutional policies and the Statement of Faith" },
@@ -101,7 +102,7 @@ export const SYSTEM_ROLES: RoleDef[] = [
     name: "Founder / President",
     group: "Institutional Leadership",
     description: "Visionary authority: approves doctrine and policy, sees all reports. Cannot enter or approve own grades.",
-    permissions: ["content.manage", "content.publish", "media.manage", "policies.manage", "policies.approve", "users.view", "students.view", "faculty.view", "admissions.view", "curriculum.approve", "reports.view", "reports.export", "qa.manage", "audit.view", "finance.view", "ministry.view", "comms.send"],
+    permissions: ["partners.manage", "content.manage", "content.publish", "media.manage", "policies.manage", "policies.approve", "users.view", "students.view", "faculty.view", "admissions.view", "curriculum.approve", "reports.view", "reports.export", "qa.manage", "audit.view", "finance.view", "ministry.view", "comms.send"],
   },
   {
     key: "chancellor",

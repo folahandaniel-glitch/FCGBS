@@ -123,7 +123,7 @@ it("page hero text and SEO titles are editable, default to the original wording,
   expect(seo0.faq.title).toBe("FAQs");
   expect(seo0.bible.description).toMatch(/KJV/);
   expect((await seoMetadata("faq")).title).toBe("FAQs");
-  expect((await seoMetadata("faq")).description).toBeUndefined();
+  expect((await seoMetadata("faq")).description).toMatch(/common questions/); // every page now ships with a search description
   await putContent(comms, "seo", { ...seo0, faq: { title: "Questions answered", description: "Help for applicants." } } as never, ctx);
   const m = await seoMetadata("faq");
   expect(m.title).toBe("Questions answered");

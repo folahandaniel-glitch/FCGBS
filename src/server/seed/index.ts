@@ -278,6 +278,17 @@ export async function seedStructure(db: DB) {
     await db.insert(s.posts).values(FAQS.map((f, i) => ({ kind: "FAQ", title: f.q, slug: `faq-${i + 1}`, body: f.a, status: "PUBLISHED" as const, sort: i, publishedAt: new Date() })));
   }
 
+  // ---- two opening announcements, added once; the school edits or removes them under News, events & FAQs
+  const [welcomed] = await db.select({ v: s.settings.value }).from(s.settings).where(eq(s.settings.key, "partnerNews2026")).limit(1);
+  if (!welcomed) {
+    const news = [
+      { slug: "partner-with-the-ministry", title: "Partner with the ministry", summary: "Help the Gospel reach rural and urban communities and help build the works before us.", body: "Fodan Gospel Outreach and its Bible School invite prayer, financial, skills and in-kind partners from every nation. Open Partner With Us in the menu to read the vision and to write to us.", linkUrl: "/partner", linkLabel: "Become a partner" },
+      { slug: "books-in-the-bookstore", title: "Ministry books are in the Bookstore", summary: "Read the books online with your purchase code, including the Spiritual Warfare volumes.", body: "The Bookstore lists each book with a description and a free preview. After payment you receive a personal code that opens the book on your account.", linkUrl: "/books", linkLabel: "See the books" },
+    ];
+    await db.insert(s.posts).values(news.map((n, i) => ({ ...n, kind: "NEWS", status: "PUBLISHED" as const, sort: i, publishedAt: new Date() })));
+    await db.insert(s.settings).values({ key: "partnerNews2026", value: true }).onConflictDoNothing();
+  }
+
   // ---- teaching library: tracks and teachings are added by slug; anything an administrator already edited is left alone
   for (const t of TRACKS) await db.insert(s.teachingTracks).values({ slug: t.slug, title: t.title, tagline: t.tagline, description: t.description, colour: t.colour, icon: t.icon, sort: t.sort, status: "PUBLISHED" }).onConflictDoNothing();
   const trackId = new Map((await db.select({ id: s.teachingTracks.id, slug: s.teachingTracks.slug }).from(s.teachingTracks)).map((t) => [t.slug, t.id]));

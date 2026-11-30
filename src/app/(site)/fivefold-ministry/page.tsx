@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Alert } from "@/components/ui/primitives";
 import { Checklist, Hero, InfoCard, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("fivefold"); }
 
@@ -15,6 +16,7 @@ export default async function FivefoldPage() {
       <Section title="Five studies, one framework"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{f.functions.map((x) => <InfoCard key={x.name} title={x.name} text={x.text} />)}</div></Section>
       <Section title="Biblical foundation" tone="white"><Checklist items={f.foundations} /></Section>
       <Section title="What students study"><Checklist items={f.topics} /></Section>
+      <Foundation page="fivefold" />
     </>
   );
 }

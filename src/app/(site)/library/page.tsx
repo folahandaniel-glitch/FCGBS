@@ -3,6 +3,7 @@ import { Hero, Section } from "@/components/site/blocks";
 import { inputClass } from "@/components/ui/primitives";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { listLibrary } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("library"); }
 
@@ -21,6 +22,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             <ul className="grid gap-2 text-sm sm:grid-cols-2">{items.filter((i) => i.category === g).map((i) => <li key={i.id} className="rounded-xl bg-surface p-3 ring-1 ring-line">{i.externalUrl ? <a className="font-medium text-royal-700 hover:underline" href={i.externalUrl} rel="noopener noreferrer" target="_blank">{i.title}</a> : <span className="font-medium">{i.title}</span>}{i.author && <span className="text-muted"> — {i.author}</span>}</li>)}</ul></div>
         ))}
       </Section>
+      <Foundation page="library" />
     </>
   );
 }

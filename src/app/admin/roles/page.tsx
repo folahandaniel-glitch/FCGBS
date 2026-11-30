@@ -20,7 +20,7 @@ export default async function RolesAdmin() {
     <>
       <PageHeader title="Roles & permissions" description="Roles are bundles of granular permissions and are fully editable. Super-Admin capabilities can never be granted to a role. Every change is audited." />
       <Card className="mb-6 overflow-x-auto"><CardHeader title="Permission matrix (overview)" />
-        <table className="w-full min-w-[640px] text-left text-xs"><thead><tr><th className="bg-surface px-3 py-2">Role</th>{matrix.map((m) => <th key={m} className="bg-surface px-3 py-2 font-mono">{m}</th>)}</tr></thead>
+        <table className="sn w-full min-w-[640px] text-left text-xs"><thead><tr><th className="bg-surface px-3 py-2">Role</th>{matrix.map((m) => <th key={m} className="bg-surface px-3 py-2 font-mono">{m}</th>)}</tr></thead>
           <tbody>{roles.map((r) => { const have = new Set(perms.filter((p) => p.roleId === r.id).map((p) => p.permissionKey)); return <tr key={r.id} className="border-t border-line"><td className="px-3 py-2 font-semibold">{r.name}</td>{matrix.map((m) => <td key={m} className="px-3 py-2">{have.has(m) ? <Badge tone="green">Yes</Badge> : <span className="text-muted">—</span>}</td>)}</tr>; })}</tbody></table>
       </Card>
       {roles.map((r) => (

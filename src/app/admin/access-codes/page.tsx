@@ -33,7 +33,7 @@ export default async function AccessCodesPage({ searchParams }: { searchParams: 
       <form role="search" action="/admin/access-codes" className="flex max-w-lg gap-2"><input name="search" defaultValue={sp.search} placeholder="Last 4 characters, full code, e-mail, name or note" aria-label="Search codes" className="block w-full rounded-xl border border-line px-3 py-2 text-sm" /><button className="rounded-xl bg-navy-800 px-4 text-sm font-semibold text-white">Search</button></form>
       <Card>
         {list.rows.length ? (
-          <Table>
+          <Table start={(list.page - 1) * list.pageSize + 1}>
             <thead><tr><Th>Code</Th><Th>Status</Th><Th>Days</Th><Th>Created</Th><Th>Used by</Th><Th>Activated</Th><Th>Expires</Th><Th className="text-right">Actions</Th></tr></thead>
             <tbody>
               {list.rows.map((r) => (

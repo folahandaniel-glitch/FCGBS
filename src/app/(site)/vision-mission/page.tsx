@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Checklist, Hero, InfoCard, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("visionMission"); }
 
@@ -21,6 +22,7 @@ export default async function VisionPage() {
       <Section title="Academic philosophy" subtitle="Knowledge + Character + Spiritual Formation + Ministry Competence + Kingdom Service" tone="white">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{i.philosophy.map((p) => <InfoCard key={p.title} title={p.title} text={p.text} />)}</div>
       </Section>
+      <Foundation page="visionMission" />
     </>
   );
 }

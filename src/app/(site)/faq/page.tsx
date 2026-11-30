@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { listPosts } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("faq"); }
 
@@ -23,6 +24,7 @@ export default async function FaqPage() {
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       </Section>
+      <Foundation page="faq" />
     </>
   );
 }

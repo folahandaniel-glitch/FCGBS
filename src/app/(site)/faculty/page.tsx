@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { publicFaculty } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("faculty"); }
 
@@ -26,6 +27,7 @@ export default async function FacultyPage() {
           </div>
         )}
       </Section>
+      <Foundation page="faculty" />
     </>
   );
 }

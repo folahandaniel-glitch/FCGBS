@@ -10,6 +10,7 @@ import { getBrand } from "@/server/brand";
 import { carouselPosts, listProgrammes } from "@/server/services/catalog";
 import type { Metadata } from "next";
 import { getContent } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 /** Optional SEO override for the homepage (Admin > Website content > Search-engine titles); empty keeps the brand default. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,6 +23,7 @@ const img = (id: string) => (id ? `/api/v1/assets/${id}` : null);
 
 export default async function HomePage() {
   const [brand, home, car, programmes, posts, founder, identity] = await Promise.all([getBrand(), getContent("home"), getContent("carousel"), listProgrammes(), carouselPosts(), getContent("founder"), getContent("identity")]);
+  const partner = await getContent("partner");
   const slides: CarouselSlide[] = [
     ...posts.map((p) => ({ title: p.title, text: p.summary ?? "", link: p.linkUrl || `/news/${p.slug}`, linkLabel: p.linkLabel || "Read more", imageUrl: img(p.imageAssetId ?? ""), tag: p.kind === "EVENT" ? "Event" : "Announcement" })),
     ...car.slides.map((s) => ({ title: s.title, text: s.text, link: s.link, linkLabel: s.linkLabel, imageUrl: img(s.imageAssetId) })),
@@ -104,6 +106,16 @@ export default async function HomePage() {
         </div>
       </Section>
 
+      <Section tone="white">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-gradient-to-br from-gold-50 via-white to-violet-100 p-6 shadow-card ring-1 ring-line sm:p-8 md:flex-row md:items-center">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-navy-800">{partner.homeTitle}</h2>
+            <p className="mt-2 max-w-2xl text-ink/80">{partner.homeText}</p>
+          </div>
+          <ButtonLink href="/partner" variant="gold" size="lg">{partner.homeButton}</ButtonLink>
+        </div>
+      </Section>
+
       <section className="bg-gradient-to-br from-navy-900 via-violet-900 to-royal-700 text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.3fr_1fr]">
           <div>
@@ -151,6 +163,7 @@ export default async function HomePage() {
           <ButtonLink href="/apply" variant="navy" size="lg">Start your application</ButtonLink>
         </div>
       </section>
+      <Foundation page="home" />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { Checklist, Hero, Section } from "@/components/site/blocks";
 import { ADMISSION_BY_LEVEL } from "@/content/programmes";
 import { getSetting } from "@/server/settings";
 import { getContent, seoMetadata } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("admissions"); }
 
@@ -35,6 +36,7 @@ export default async function AdmissionsPage() {
         <p className="mt-3 text-sm text-muted">{cfg.interviewNote}</p>
         <p className="mt-3 max-w-3xl text-sm text-muted">{a.feesNote}</p>
       </Section>
+      <Foundation page="admissions" />
     </>
   );
 }

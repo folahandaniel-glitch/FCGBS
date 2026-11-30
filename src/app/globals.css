@@ -140,3 +140,17 @@ main .bg-white.shadow-card:nth-of-type(6n), main :nth-child(6n) > .bg-white.shad
     @bottom-right { content: counter(page); font-size: 8pt; color: #55617f; }
   }
 }
+
+/* S/N: a serial-number column on every list table. Rows that only carry a message (colspan) are not counted. */
+table.sn thead tr::before { content: "S/N"; display: table-cell; vertical-align: middle; padding: 0.625rem 1rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap; border-bottom: 1px solid var(--color-royal-100, #dbe4ff); background: var(--color-royal-50, #eef3ff); }
+table.sn tbody tr:not(:has(> td[colspan])) { counter-increment: sn; }
+table.sn tbody tr:not(:has(> td[colspan]))::before { content: counter(sn) "."; display: table-cell; vertical-align: middle; padding: 0.5rem 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; border-bottom: 1px solid var(--color-line, #e5e7eb); }
+
+/* illustrative icons come alive when their card is pointed at or focused */
+.subject-icon { transition: transform 0.25s ease; }
+:is(a, li, div, article):hover > .subject-icon, :is(a, li):hover > * > .subject-icon, a:focus-visible .subject-icon { transform: translateY(-2px) rotate(-6deg) scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .subject-icon { transition: none; } }
+
+/* text is not selectable until the server confirms a download code; typing boxes, contacts and payment details stay free */
+html:not([data-save="yes"]) main { -webkit-user-select: none; user-select: none; }
+html:not([data-save="yes"]) main :is(input, textarea, select, [contenteditable="true"], [data-copyable], [data-copyable] *) { -webkit-user-select: text; user-select: text; }

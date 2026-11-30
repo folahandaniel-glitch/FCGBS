@@ -42,6 +42,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     { href: "/admin/policies", label: "Policies & doctrine", icon: <ShieldCheck />, perm: ["policies.manage", "policies.approve"] },
   ] },
   { title: "Website & System", items: [
+    { href: "/admin/sponsors", label: "Partners & sponsors", icon: <HeartHandshake />, perm: ["partners.manage"] },
     { href: "/admin/content", label: "Website content", icon: <Newspaper />, perm: ["content.manage"] },
     { href: "/admin/r/posts", label: "News, events & FAQs", icon: <Newspaper />, perm: ["content.manage"] },
     { href: "/admin/r/teachings", label: "Teachings", icon: <ScrollText />, perm: ["content.manage"] },

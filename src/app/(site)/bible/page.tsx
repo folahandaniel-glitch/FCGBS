@@ -1,9 +1,11 @@
+import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BOOKS } from "@/core/bible";
 import { BibleBanner, BibleTabs } from "@/components/bible/ui";
 import { verseOfTheDay } from "@/server/services/bible";
 import { getContent, seoMetadata } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("bible"); }
 
@@ -40,7 +42,8 @@ export default async function BibleHome() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOOLS.map((x) => (
             <Link key={x.href} href={x.href} className={`group rounded-3xl bg-gradient-to-br ${x.c} p-5 text-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lift`}>
-              <h2 className="text-lg font-extrabold">{x.t}</h2>
+              <SubjectIcon title={x.t} />
+              <h2 className="mt-3 text-lg font-extrabold">{x.t}</h2>
               <p className="mt-1 text-sm text-white/85">{x.d}</p>
               <span className="mt-3 inline-block text-xs font-bold text-gold-300 group-hover:underline">Open →</span>
             </Link>
@@ -61,6 +64,7 @@ export default async function BibleHome() {
           </section>
         ))}
       </div>
+      <Foundation page="bible" />
     </>
   );
 }

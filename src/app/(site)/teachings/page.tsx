@@ -5,6 +5,7 @@ import { TeachingBanner, TeachingCard, iconFor } from "@/components/teachings/ui
 import { getContent } from "@/server/services/content";
 import { latestTeachings, listTeachings, listTracks } from "@/server/services/teachings";
 import { seoMetadata } from "@/server/services/content";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("teachings"); }
 
@@ -56,6 +57,7 @@ export default async function TeachingsHome({ searchParams }: { searchParams: Pr
           <div className="flex flex-wrap gap-2"><Link href="/programmes" className="rounded-xl bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-700">See programmes</Link><Link href="/bible" className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-navy-800 ring-1 ring-line hover:bg-royal-50">Open the Bible</Link></div>
         </section>
       </div>
+      <Foundation page="teachings" />
     </>
   );
 }

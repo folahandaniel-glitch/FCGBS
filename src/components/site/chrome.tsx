@@ -10,6 +10,7 @@ export async function SiteHeader() {
   const [brand, nav] = await Promise.all([getBrand(), getContent("nav")]);
   const base = [...nav.items];
   for (const extra of [{ label: "Bible", href: "/bible" }, { label: "Teachings", href: "/teachings" }, { label: "Hard Questions", href: "/questions" }, { label: "Books", href: "/books" }]) if (!base.some((i) => i.href === extra.href)) base.splice(Math.min(3, base.length), 0, extra);
+  if (!base.some((i) => i.href === "/partner")) base.push({ label: "Partner With Us", href: "/partner" });
   const items = base.filter((i) => (i.href === "/technology-hub" ? brand.flags.techHub : i.href === "/kingdom-enterprise" ? brand.flags.kingdomHub : i.href === "/library" ? brand.flags.library : true));
   return (
     <>
@@ -72,10 +73,10 @@ export async function SiteFooter() {
           <p className="mt-3 max-w-sm text-xs italic text-white/55">“{brand.motto}” — {brand.mottoRef}</p>
         </div>
         {col(f.studyTitle, f.studyLinks)}
-        {col(f.schoolTitle, f.schoolLinks)}
+        {col(f.schoolTitle, f.schoolLinks.some((l) => l.href === "/partner") ? f.schoolLinks : [{ label: "Partner With Us", href: "/partner" }, ...f.schoolLinks])}
         <div>
           <p className="text-sm font-bold text-white">{f.contactTitle}</p>
-          <ul className="mt-3 space-y-2.5 text-sm">
+          <ul data-copyable className="mt-3 space-y-2.5 text-sm">
             <li className="flex items-center gap-2"><Phone className="size-4 text-gold-400" aria-hidden /><a href={`tel:${brand.phone.replace(/\s/g, "")}`} className="hover:text-white">{brand.phone}</a></li>
             <li className="flex items-center gap-2"><Mail className="size-4 text-gold-400" aria-hidden /><a href={`mailto:${brand.email}`} className="break-all hover:text-white">{brand.email}</a></li>
             <li className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden /><span>{brand.address}</span></li>

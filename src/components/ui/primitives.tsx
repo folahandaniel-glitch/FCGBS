@@ -199,10 +199,11 @@ export function EmptyState({ title, description, action, icon }: { title: string
 
 /* ------------------------------------------------------------- Table */
 
-export function Table({ children, className }: { children: ReactNode; className?: string }) {
+/** Every table carries a serial-number column (S/N); `start` continues the count on later pages. */
+export function Table({ children, className, start = 1 }: { children: ReactNode; className?: string; start?: number }) {
   return (
     <div className={cx("overflow-x-auto", className)}>
-      <table className="w-full min-w-[640px] border-collapse text-left text-sm">{children}</table>
+      <table className="sn w-full min-w-[640px] border-collapse text-left text-sm" style={{ counterReset: `sn ${start - 1}` }}>{children}</table>
     </div>
   );
 }

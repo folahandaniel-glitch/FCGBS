@@ -1,8 +1,10 @@
+import { SubjectIcon } from "@/components/ui/subject-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero, Section } from "@/components/site/blocks";
 import { getContent, seoMetadata } from "@/server/services/content";
 import { listDepartments } from "@/server/services/catalog";
+import { Foundation } from "@/components/site/foundation";
 
 export async function generateMetadata(): Promise<Metadata> { return seoMetadata("departments"); }
 
@@ -16,13 +18,15 @@ export default async function DepartmentsPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {depts.map((d) => (
             <Link key={d.id} href={`/courses?dept=${d.code}`} className="rounded-2xl border border-line bg-white p-5 shadow-card transition hover:shadow-lift">
-              <h3 className="font-bold text-navy-800">{d.name}</h3>
+              <SubjectIcon title={d.name} />
+              <h3 className="mt-3 font-bold text-navy-800">{d.name}</h3>
               <p className="mt-1 text-sm text-muted">{d.description}</p>
               <p className="mt-3 text-xs font-semibold text-gold-600">{d.courses} courses</p>
             </Link>
           ))}
         </div>
       </Section>
+      <Foundation page="departments" />
     </>
   );
 }
