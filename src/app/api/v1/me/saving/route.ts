@@ -3,7 +3,7 @@ import { api, getSession } from "@/server/http";
 import { maySave } from "@/server/services/access";
 
 /** The owner's contact line may be a whole sentence; the message only needs the number or address in it. */
-const phone = (line: string) => /[+d][d ]{8,}d/.exec(line)?.[0] ?? (line || "08067578112");
+const phone = (line: string) => /[+\d][\d ]{8,}\d/.exec(line)?.[0] ?? (line || "08067578112");
 
 /** Whether this visitor may print or save. Signed-out visitors may not. */
 export const GET = api({ auth: "none" }, async () => {
