@@ -11,7 +11,7 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
     <AuthShell title="Choose a new password">
       <ActionForm action={resetAction} className="space-y-4">
         <input type="hidden" name="token" value={token ?? ""} />
-        <NewPasswordPair label="New password" />
+        <NewPasswordPair name="newPassword" label="New password" />
         <SubmitButton className="w-full" pendingText="Saving…">Change password</SubmitButton>
       </ActionForm>
     </AuthShell>
