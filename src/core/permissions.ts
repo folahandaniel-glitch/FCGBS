@@ -67,6 +67,7 @@ export const PERMISSIONS = {
   // Library & community
   "library.manage": { group: "Library", description: "Manage library resources and copyright status" },
   "community.moderate": { group: "Community", description: "Moderate discussions and review reports" },
+  "messages.moderate": { group: "Community", description: "Moderate Messages: groups, members, reports and pauses (given by the Developer or a Super Admin)" },
   // Money
   "finance.view": { group: "Finance", description: "View invoices and payments" },
   "finance.manage": { group: "Finance", description: "Create invoices, record payments and issue receipts (never touches grades)" },

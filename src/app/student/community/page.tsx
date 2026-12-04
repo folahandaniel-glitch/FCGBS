@@ -28,6 +28,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
       <PageHeader title={tx("Community")} description={tx("Respectful, Christ-honouring discussion. Posts are plain text and can be reported; moderators review reports.")} />
       <div className="mb-4 flex flex-wrap gap-2">
         {SPACES.map((x) => <Link key={x.scope} href={`/student/community?scope=${x.scope}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${!courseId && scope === x.scope ? "bg-navy-800 text-white" : "bg-white ring-1 ring-line hover:bg-royal-50"}`}>{tx(x.label)}</Link>)}
+        <Link href="/student/messages" className="rounded-full bg-gold-100 px-3 py-1.5 text-xs font-semibold text-navy-800 ring-1 ring-gold-400/40 hover:bg-gold-50">{tx("Messages: groups & private chats")}</Link>
         {regs.map((r) => <Link key={r.courseId} href={`/student/community?course=${r.courseId}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${courseId === r.courseId ? "bg-navy-800 text-white" : "bg-white ring-1 ring-line hover:bg-royal-50"}`}>{r.code}</Link>)}
       </div>
       <Card className="mb-5"><CardHeader title={tx("Start a discussion")} />

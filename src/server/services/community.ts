@@ -5,11 +5,13 @@ import * as s from "../db/schema";
 import { audit, type Actor, type ReqCtx } from "../audit";
 import { AppError } from "../errors";
 import { rateLimit } from "../rate-limit";
+import { activePause, check } from "./messages";
 
 /**
  * Community (spec §67): separate spaces — COURSE discussions (registered students of that course + its staff),
  * STUDENT (all students), FACULTY (staff), MINISTRY (students and staff). Every post can be reported; staff with
- * `community.moderate` hide or remove posts; users can block others. Posts are plain text.
+ * `community.moderate` hide or remove posts; users can block others. Posts are plain text and pass the same content
+ * rules as Messages (no foul language, flirting, contact details or outside links); a Community pause stops both.
  */
 export type Scope = "COURSE" | "STUDENT" | "FACULTY" | "MINISTRY";
 
@@ -42,6 +44,10 @@ export async function createPost(actor: Actor, input: { scope: Scope; courseId?:
   await rateLimit("contact", `post:${actor.id}`, ctx);
   const body = input.body.trim();
   if (body.length < 2 || body.length > 3000) throw new AppError("VALIDATION", "Write between 2 and 3000 characters.");
+  const pause = await activePause(actor);
+  if (pause) throw new AppError("FORBIDDEN", `Your Community posting is paused. Reason: ${pause.reason}`);
+  // Checked in overlapping 2000-character pieces (the Messages limit) so long posts are covered end to end.
+  for (let i = 0; i < body.length; i += 1900) await check(actor, body.slice(i, i + 2000), null, ctx);
   const [p] = await getDb().insert(s.discussionPosts).values({ scope: input.scope, courseId: input.courseId || null, parentId: input.parentId || null, userId: actor.id, title: input.title?.trim() || null, body }).returning({ id: s.discussionPosts.id });
   return p.id;
 }

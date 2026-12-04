@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
-import { KeyRound, BookOpen, Building2, CalendarDays, ClipboardList, FileText, GraduationCap, Image as ImageIcon, LayoutDashboard, LibraryBig, LineChart, Newspaper, ScrollText, Settings, ShieldCheck, Users, Wallet, HeartHandshake, Award, Gavel, FlaskConical, Layers } from "lucide-react";
+import { KeyRound, BookOpen, Building2, CalendarDays, ClipboardList, FileText, GraduationCap, Image as ImageIcon, LayoutDashboard, LibraryBig, LineChart, Newspaper, ScrollText, Settings, ShieldCheck, Users, Wallet, HeartHandshake, Award, Gavel, FlaskConical, Layers, MessageCircle } from "lucide-react";
 import { AppShell, type NavGroup } from "@/components/shell/app-shell";
 import { can, isStaffType, type Permission, type SuperCapability } from "@/core/permissions";
 import { getBrand } from "@/server/brand";
 import { getSession } from "@/server/http";
 import { unreadCount } from "@/server/services/notifications";
 import { isDeveloper } from "@/server/services/developer";
+import { unreadTotal } from "@/server/services/messages";
 import { logoutAction } from "../(auth)/actions";
 
 type Item = { href: string; label: string; icon: React.ReactNode; perm?: (Permission | SuperCapability)[] };
@@ -39,6 +40,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     { href: "/admin/finance", label: "Finance", icon: <Wallet />, perm: ["finance.view"] },
     { href: "/admin/integrity", label: "Integrity & appeals", icon: <Gavel />, perm: ["integrity.manage", "appeals.manage"] },
     { href: "/admin/community", label: "Community moderation", icon: <Users />, perm: ["community.moderate"] },
+    { href: "/admin/messages/control", label: "Messages control centre", icon: <ShieldCheck />, perm: ["messages.moderate"] },
     { href: "/admin/policies", label: "Policies & doctrine", icon: <ShieldCheck />, perm: ["policies.manage", "policies.approve"] },
   ] },
   { title: "Website & System", items: [
@@ -64,9 +66,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!s) redirect("/backend");
   if (s.mfaPending) redirect("/backend/verify");
   if (!isStaffType(s.user.userType)) redirect(s.user.userType === "APPLICANT" ? "/apply" : "/student");
-  const [brand, unread] = await Promise.all([getBrand(), unreadCount(s.user.id)]);
+  const [brand, unread, chats] = await Promise.all([getBrand(), unreadCount(s.user.id), unreadTotal(s.user).catch(() => 0)]);
   const groups: NavGroup[] = GROUPS.map((g) => ({ title: g.title, items: g.items.filter((i) => !i.perm || i.perm.some((p) => can(s.actor, p))).map((i) => ({ href: i.href, label: i.label, icon: i.icon })) })).filter((g) => g.items.length);
   const developer = await isDeveloper(s.user.id);
+  // Messages: every member of staff, lecturers included.
+  groups.splice(1, 0, { title: "Community", items: [{ href: "/admin/messages", label: "Messages", icon: <MessageCircle />, badge: chats || undefined }] });
   if (s.user.userType === "SUPER_ADMIN") groups.unshift({ title: "Bookstore", items: [{ href: "/admin/books", label: "Books & codes", icon: <BookOpen /> }] });
   if (developer) groups.unshift({ title: "Owner", items: [{ href: "/admin/developer", label: "Developer console", icon: <KeyRound /> }] });
   // Lecturers get a link to their teaching portal.

@@ -1494,3 +1494,164 @@ export const bookCodes = pgTable(
   },
   (t) => [index("book_codes_book_idx").on(t.bookId), index("book_codes_user_idx").on(t.usedBy)],
 );
+
+/* ---------------------------------------------------------------- messages */
+
+/**
+ * Messages: WhatsApp-style internal chat (groups and private chats) inside the Community area.
+ * Membership is the only way into a conversation. Pauses are shared with discussion posts (community_suspensions).
+ */
+export const msgConversations = pgTable(
+  "msg_conversations",
+  {
+    id: id(),
+    /** GROUP | DIRECT */
+    kind: text("kind").notNull(),
+    /** Stable key for groups created by the platform (faculty, assembly, students, ministry, alumni, course:<id>). */
+    key: text("key"),
+    name: text("name").notNull().default(""),
+    description: text("description").notNull().default(""),
+    iconFileId: uuid("icon_file_id"),
+    /** Automatic membership rule: {kind: manual|staff|everyone|students|ministry|alumni|course, courseId?}. */
+    rule: jsonb("rule").notNull().default({ kind: "manual" }),
+    adminsOnlyPost: boolean("admins_only_post").notNull().default(false),
+    archived: boolean("archived").notNull().default(false),
+    /** Who archived the group by hand; null when the platform archived it (a course with no open offering). */
+    archivedBy: uuid("archived_by"),
+    dmKey: text("dm_key"),
+    createdBy: uuid("created_by"),
+    createdAt: createdAt(),
+    lastMessageAt: ts("last_message_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("msg_conv_key_uq").on(t.key).where(sql`${t.key} IS NOT NULL`),
+    uniqueIndex("msg_conv_dm_uq").on(t.dmKey).where(sql`${t.dmKey} IS NOT NULL`),
+  ],
+);
+
+export const msgMembers = pgTable(
+  "msg_members",
+  {
+    conversationId: uuid("conversation_id").notNull().references(() => msgConversations.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    /** MEMBER | ADMIN */
+    role: text("role").notNull().default("MEMBER"),
+    /** AUTO | MANUAL */
+    source: text("source").notNull().default("MANUAL"),
+    removed: boolean("removed").notNull().default(false),
+    muted: boolean("muted").notNull().default(false),
+    joinedAt: ts("joined_at").notNull().defaultNow(),
+    lastReadAt: ts("last_read_at").notNull().default(sql`'epoch'`),
+    lastDeliveredAt: ts("last_delivered_at").notNull().default(sql`'epoch'`),
+  },
+  (t) => [primaryKey({ columns: [t.conversationId, t.userId] }), index("msg_members_user_idx").on(t.userId)],
+);
+
+export const msgFiles = pgTable("msg_files", {
+  id: id(),
+  name: text("name").notNull(),
+  mime: text("mime").notNull(),
+  kind: text("kind").notNull(),
+  size: integer("size").notNull(),
+  originalSize: integer("original_size").notNull(),
+  method: text("method").notNull().default(""),
+  sha256: text("sha256").notNull(),
+  data: bytea("data").notNull(),
+  durationSec: integer("duration_sec"),
+  uploadedBy: uuid("uploaded_by"),
+  createdAt: createdAt(),
+});
+
+export const msgMessages = pgTable(
+  "msg_messages",
+  {
+    id: id(),
+    conversationId: uuid("conversation_id").notNull().references(() => msgConversations.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull().default(""),
+    /** TEXT | FILE | VOICE | SYSTEM */
+    kind: text("kind").notNull().default("TEXT"),
+    fileId: uuid("file_id").references(() => msgFiles.id, { onDelete: "set null" }),
+    replyTo: uuid("reply_to"),
+    forwarded: boolean("forwarded").notNull().default(false),
+    mentions: uuid("mentions").array().notNull().default(sql`'{}'::uuid[]`),
+    editedAt: ts("edited_at"),
+    deletedAt: ts("deleted_at"),
+    deletedBy: uuid("deleted_by"),
+    pinnedAt: ts("pinned_at"),
+    pinnedBy: uuid("pinned_by"),
+    createdAt: ts("created_at").notNull().default(sql`clock_timestamp()`),
+  },
+  (t) => [index("msg_messages_conv_idx").on(t.conversationId, t.createdAt)],
+);
+
+export const msgReactions = pgTable(
+  "msg_reactions",
+  {
+    messageId: uuid("message_id").notNull().references(() => msgMessages.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    emoji: text("emoji").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.messageId, t.userId] })],
+);
+
+export const msgPresence = pgTable("msg_presence", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  lastSeen: ts("last_seen").notNull().defaultNow(),
+  typingIn: uuid("typing_in"),
+  typingUntil: ts("typing_until"),
+});
+
+export const msgReports = pgTable(
+  "msg_reports",
+  {
+    id: id(),
+    messageId: uuid("message_id").references(() => msgMessages.id, { onDelete: "set null" }),
+    conversationId: uuid("conversation_id").references(() => msgConversations.id, { onDelete: "set null" }),
+    reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+    reason: text("reason").notNull(),
+    snapshot: text("snapshot").notNull().default(""),
+    /** OPEN | ACTIONED | DISMISSED */
+    status: text("status").notNull().default("OPEN"),
+    handledBy: uuid("handled_by"),
+    handledAt: ts("handled_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("msg_reports_status_idx").on(t.status)],
+);
+
+/** Messages refused by the content rules before delivery (never shown to anyone but moderators). */
+export const msgFlags = pgTable(
+  "msg_flags",
+  {
+    id: id(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    conversationId: uuid("conversation_id"),
+    category: text("category").notNull(),
+    matched: text("matched").notNull().default(""),
+    excerpt: text("excerpt").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("msg_flags_created_idx").on(t.createdAt)],
+);
+
+/** A pause on someone's Community activity (discussion posts and Messages). `until` null = until a moderator lifts it. */
+export const communitySuspensions = pgTable(
+  "community_suspensions",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    until: ts("until"),
+    /** Null when the system paused the person automatically. */
+    createdBy: uuid("created_by"),
+    createdAt: createdAt(),
+    liftedAt: ts("lifted_at"),
+    liftedBy: uuid("lifted_by"),
+  },
+  (t) => [index("community_suspensions_user_idx").on(t.userId, t.liftedAt)],
+);
+

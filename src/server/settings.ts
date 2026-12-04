@@ -118,6 +118,28 @@ export const SETTING_SCHEMAS = {
     kingdomHub: z.boolean(),
     onlinePayments: z.boolean(),
   }),
+  messages: z.object({
+    enabled: z.boolean(),
+    staffStaff: z.boolean(),
+    /** OFF | ALL_STAFF: may students and alumni start private chats with members of staff. */
+    learnerStaff: z.enum(["OFF", "ALL_STAFF"]),
+    /** Private chat between students and alumni (off by default). */
+    learnerLearner: z.boolean(),
+    /** Students and alumni may post in their groups (the College Assembly stays staff-only). */
+    learnersPostInGroups: z.boolean(),
+    attachments: z.boolean(),
+    voiceNotes: z.boolean(),
+    showLastSeen: z.boolean(),
+    editWindowMin: z.number().int().min(0).max(1440),
+    deleteWindowMin: z.number().int().min(0).max(10080),
+    retentionDays: z.number().int().min(30).max(3650),
+    /** Refused messages in 24 hours that pause the sender (shared Community pause); 0 = never. */
+    autoPauseAfter: z.number().int().min(0).max(100),
+    /** Words refused in Messages and in Community discussions, one per line or comma-separated. */
+    blockedWords: z.string().max(8000),
+    allowedWords: z.string().max(4000),
+    allowedDomains: z.string().max(2000),
+  }),
 } as const;
 
 export type SettingKey = keyof typeof SETTING_SCHEMAS;
@@ -205,6 +227,25 @@ export const SETTING_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
   accessCodes: { defaultDays: 30, maxBulk: 500, allowMultipleActive: false, contact: "", contactNote: "Access codes are issued by the school office. Contact us to get yours." },
   selfService: { enabled: true, freeCertificates: 1, approvalContact: "08067578112", autoOpenCourses: true, openAll: true },
   featureFlags: { onlineExams: true, aiAssistant: false, digitalCertificates: true, alumni: true, pwa: true, research: true, library: true, community: true, techHub: true, kingdomHub: true, onlinePayments: false },
+  messages: {
+    enabled: true,
+    staffStaff: true,
+    learnerStaff: "ALL_STAFF",
+    learnerLearner: false,
+    learnersPostInGroups: true,
+    attachments: true,
+    voiceNotes: true,
+    showLastSeen: true,
+    editWindowMin: 15,
+    deleteWindowMin: 60,
+    retentionDays: 365,
+    autoPauseAfter: 5,
+    // Scripture discussion needs words such as "naked" or "sex", so the list targets solicitation, slurs, gambling and drugs.
+    blockedWords:
+      "sexy, porn, porno, nudes, xxx, boobs, dick, pussy, fuck, fucking, bitch, bastard, asshole, slut, whore, horny, hook up, hookup, sugar daddy, sugar mummy, runs girl, olosho, ashawo, betting, bet9ja, sportybet, gamble, yahoo boy, runz, weed, cocaine, codeine, tramadol, kill you, beat you, idiot, stupid fool, mumu, werey",
+    allowedWords: "",
+    allowedDomains: "",
+  },
 };
 
 /**

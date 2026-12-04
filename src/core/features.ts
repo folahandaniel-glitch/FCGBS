@@ -37,7 +37,7 @@ export const PORTAL_FEATURE_BY_PATH: [string, Feature][] = [
   ["/student/courses", "COURSES"], ["/student/learn", "COURSES"],
   ["/student/assessments", "ASSESSMENTS"], ["/student/exam", "ASSESSMENTS"],
   ["/student/results", "RESULTS"], ["/student/records", "RESULTS"],
-  ["/student/library", "LIBRARY"], ["/student/community", "COMMUNITY"],
+  ["/student/library", "LIBRARY"], ["/student/community", "COMMUNITY"], ["/student/messages", "COMMUNITY"],
   ["/student/ministry", "MINISTRY"], ["/student/formation", "MINISTRY"],
   ["/student/research", "RESEARCH"], ["/student/hub", "HUBS"],
 ];

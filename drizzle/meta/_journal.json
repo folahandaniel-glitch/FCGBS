@@ -71,6 +71,13 @@
       "when": 1796030153489,
       "tag": "0009_partner_enquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796345412417,
+      "tag": "0010_messages",
+      "breakpoints": true
     }
   ]
 }

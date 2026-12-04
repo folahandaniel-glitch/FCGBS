@@ -1,18 +1,19 @@
 import { getWording } from "@/server/services/content";
 import Link from "next/link";
-import { KeyRound, BookText, ScrollText, BookOpen, Award, Bell, ClipboardCheck, Cpu, FlaskConical, GraduationCap, HeartHandshake, Home, Landmark, LibraryBig, Sprout, UserRound, FileText, MessagesSquare } from "lucide-react";
+import { KeyRound, BookText, ScrollText, BookOpen, Award, Bell, ClipboardCheck, Cpu, FlaskConical, GraduationCap, HeartHandshake, Home, Landmark, LibraryBig, Sprout, UserRound, FileText, MessagesSquare, MessageCircle } from "lucide-react";
 import { AppShell, type NavGroup } from "@/components/shell/app-shell";
 import { getBrand } from "@/server/brand";
 import { requireLearnerPage } from "@/server/http";
 import { unreadCount } from "@/server/services/notifications";
 import { getAccessState } from "@/server/services/access";
+import { unreadTotal } from "@/server/services/messages";
 import { logoutAction } from "../(auth)/actions";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
   const tx = await getWording("Student portal");
   // Password-change and security pages must stay reachable while a change is forced, so the layout allows them.
   const s = await requireLearnerPage({ allowPasswordChange: true });
-  const [brand, unread, access] = await Promise.all([getBrand(), unreadCount(s.user.id), getAccessState(s.user.id, s.user.userType)]);
+  const [brand, unread, access, chats] = await Promise.all([getBrand(), unreadCount(s.user.id), getAccessState(s.user.id, s.user.userType), unreadTotal(s.user).catch(() => 0)]);
   const f = brand.flags;
   const groups: NavGroup[] = [
     { title: "Learn", items: [
@@ -32,7 +33,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
     ] },
     { title: "Resources", items: [
       ...(f.library ? [{ href: "/student/library", label: "Library", icon: <LibraryBig /> }] : []),
-      ...(f.community ? [{ href: "/student/community", label: "Community", icon: <MessagesSquare /> }] : []),
+      ...(f.community ? [{ href: "/student/community", label: "Community", icon: <MessagesSquare /> }, { href: "/student/messages", label: "Messages", icon: <MessageCircle />, badge: chats || undefined }] : []),
       ...(f.techHub ? [{ href: "/student/hub/tech", label: "Technology Hub", icon: <Cpu /> }] : []),
       ...(f.kingdomHub ? [{ href: "/student/hub/kingdom", label: "Kingdom Enterprise", icon: <Landmark /> }] : []),
       { href: "/student/notifications", label: "Notifications", icon: <Bell />, badge: unread || undefined },
