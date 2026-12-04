@@ -78,6 +78,13 @@
       "when": 1796345412417,
       "tag": "0010_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796368423250,
+      "tag": "0011_worksuite",
+      "breakpoints": true
     }
   ]
 }

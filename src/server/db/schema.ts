@@ -12,6 +12,7 @@
  * - All timestamps are timestamptz (UTC); time zones are applied at display time.
  */
 import {
+  bigint,
   boolean,
   customType,
   date,
@@ -1655,3 +1656,197 @@ export const communitySuspensions = pgTable(
   (t) => [index("community_suspensions_user_idx").on(t.userId, t.liftedAt)],
 );
 
+/* =================================================================== WORKSUITE (HRMS, payroll, finance, CRM, projects)
+ * Ported from the Fodan Softnet Worksuite. New tables only (prefixed ws_); nothing existing is altered. Money is whole kobo (bigint).
+ */
+const kobo = (name: string) => bigint(name, { mode: "number" });
+
+/** Generic business records (CRM, projects, HR records): one table, typed by `entity`, with real links for joins and reports. */
+export const wsRecords = pgTable(
+  "ws_records",
+  {
+    id: id(),
+    entity: text("entity").notNull(),
+    ref: text("ref").notNull(),
+    title: text("title").notNull(),
+    status: text("status").notNull(),
+    priority: text("priority").notNull().default("normal"),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    amountMinor: kobo("amount_minor"),
+    dueDate: date("due_date"),
+    departmentId: uuid("department_id").references(() => departments.id, { onDelete: "set null" }),
+    assigneeId: uuid("assignee_id").references(() => users.id, { onDelete: "set null" }),
+    parentId: uuid("parent_id"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    archivedAt: ts("archived_at"),
+  },
+  (t) => [uniqueIndex("ws_records_ref_uq").on(t.entity, t.ref), index("ws_records_entity_idx").on(t.entity, t.status, t.createdAt), index("ws_records_parent_idx").on(t.parentId), index("ws_records_assignee_idx").on(t.assigneeId)],
+);
+export const wsRecordEvents = pgTable(
+  "ws_record_events",
+  {
+    id: id(),
+    recordId: uuid("record_id").notNull().references(() => wsRecords.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // created | edited | status | comment | archived
+    fromStatus: text("from_status"),
+    toStatus: text("to_status"),
+    note: text("note").notNull().default(""),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ws_record_events_record_idx").on(t.recordId, t.createdAt)],
+);
+export const wsCounters = pgTable("ws_counters", { key: text("key").primaryKey(), value: integer("value").notNull().default(0) });
+
+/** HRMS personnel file: one per member of staff. */
+export const wsEmployees = pgTable("ws_employees", {
+  id: id(),
+  userId: uuid("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  staffNo: text("staff_no").notNull().unique(),
+  position: text("position").notNull().default(""),
+  departmentId: uuid("department_id").references(() => departments.id, { onDelete: "set null" }),
+  managerId: uuid("manager_id").references(() => users.id, { onDelete: "set null" }),
+  employmentType: text("employment_type").notNull().default("full_time"), // full_time | part_time | contract | visiting | volunteer
+  hiredOn: date("hired_on"),
+  exitedOn: date("exited_on"),
+  gradeId: uuid("grade_id"),
+  basicMinor: kobo("basic_minor").notNull().default(0),
+  allowances: jsonb("allowances").$type<{ name: string; amountMinor: number }[]>().notNull().default([]),
+  bank: jsonb("bank").$type<{ bankName?: string; accountName?: string; accountNumber?: string }>().notNull().default({}),
+  biodata: jsonb("biodata").$type<Record<string, string>>().notNull().default({}), // date of birth, gender, address, marital status ...
+  qualifications: jsonb("qualifications").$type<string[]>().notNull().default([]),
+  skills: jsonb("skills").$type<string[]>().notNull().default([]),
+  workHistory: jsonb("work_history").$type<string[]>().notNull().default([]),
+  nextOfKin: jsonb("next_of_kin").$type<{ name?: string; relationship?: string; phone?: string; address?: string }>().notNull().default({}),
+  emergencyContact: jsonb("emergency_contact").$type<{ name?: string; phone?: string }>().notNull().default({}),
+  status: text("status").notNull().default("active"), // active | suspended | exited
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+export const wsLeaveRequests = pgTable(
+  "ws_leave_requests",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    days: integer("days").notNull(),
+    reason: text("reason").notNull().default(""),
+    status: text("status").notNull().default("pending"), // pending | approved | declined | cancelled
+    decidedBy: uuid("decided_by").references(() => users.id, { onDelete: "set null" }),
+    decidedAt: ts("decided_at"),
+    decisionNote: text("decision_note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ws_leave_user_idx").on(t.userId, t.startDate)],
+);
+
+/** Payroll: salary grades, versioned statutory rules, runs and payslips. */
+export const wsSalaryGrades = pgTable("ws_salary_grades", {
+  id: id(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  basicMinor: kobo("basic_minor").notNull(),
+  allowances: jsonb("allowances").$type<{ name: string; amountMinor: number }[]>().notNull().default([]),
+  createdAt: createdAt(),
+});
+export const wsPayrollRuleSets = pgTable("ws_payroll_rule_sets", {
+  id: id(),
+  version: integer("version").notNull().unique(),
+  name: text("name").notNull(),
+  effectiveFrom: date("effective_from").notNull(),
+  rules: jsonb("rules").$type<Record<string, unknown>>().notNull(),
+  notes: text("notes").notNull().default(""),
+  createdBy: uuid("created_by"),
+  createdAt: createdAt(),
+});
+export const wsPayrollRuns = pgTable(
+  "ws_payroll_runs",
+  {
+    id: id(),
+    period: text("period").notNull(),
+    ruleSetId: uuid("rule_set_id").notNull().references(() => wsPayrollRuleSets.id),
+    status: text("status").notNull().default("prepared"), // prepared | approved | paid
+    preparedBy: uuid("prepared_by"),
+    approvedBy: uuid("approved_by"),
+    approvedAt: ts("approved_at"),
+    paidBy: uuid("paid_by"),
+    paidAt: ts("paid_at"),
+    totalGrossMinor: kobo("total_gross_minor").notNull().default(0),
+    totalNetMinor: kobo("total_net_minor").notNull().default(0),
+    journalId: uuid("journal_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("ws_payroll_runs_period_uq").on(t.period)],
+);
+export const wsPayslips = pgTable(
+  "ws_payslips",
+  {
+    id: id(),
+    runId: uuid("run_id").notNull().references(() => wsPayrollRuns.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    lines: jsonb("lines").$type<Record<string, unknown>>().notNull(),
+    grossMinor: kobo("gross_minor").notNull(),
+    deductionsMinor: kobo("deductions_minor").notNull(),
+    netMinor: kobo("net_minor").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("ws_payslips_run_user_uq").on(t.runId, t.userId)],
+);
+
+/** Finance: chart of accounts, double-entry journals (reversal only, never edited or deleted), budgets. */
+export const wsAccounts = pgTable("ws_accounts", {
+  id: id(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // asset | liability | equity | income | expense
+  system: boolean("system").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+export const wsJournals = pgTable(
+  "ws_journals",
+  {
+    id: id(),
+    no: text("no").notNull().unique(),
+    date: date("date").notNull(),
+    memo: text("memo").notNull(),
+    source: text("source").notNull().default("manual"), // manual | payroll | fee_payment | project_expense | reversal
+    sourceId: text("source_id"),
+    status: text("status").notNull().default("posted"), // posted | reversed
+    reversalOf: uuid("reversal_of"),
+    reversedBy: uuid("reversed_by"),
+    postedBy: uuid("posted_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ws_journals_date_idx").on(t.date), uniqueIndex("ws_journals_source_uq").on(t.source, t.sourceId)],
+);
+export const wsJournalLines = pgTable(
+  "ws_journal_lines",
+  {
+    id: id(),
+    journalId: uuid("journal_id").notNull().references(() => wsJournals.id, { onDelete: "restrict" }),
+    accountId: uuid("account_id").notNull().references(() => wsAccounts.id, { onDelete: "restrict" }),
+    debitMinor: kobo("debit_minor").notNull().default(0),
+    creditMinor: kobo("credit_minor").notNull().default(0),
+    description: text("description").notNull().default(""),
+  },
+  (t) => [index("ws_journal_lines_account_idx").on(t.accountId), index("ws_journal_lines_journal_idx").on(t.journalId)],
+);
+export const wsBudgets = pgTable(
+  "ws_budgets",
+  {
+    id: id(),
+    year: integer("year").notNull(),
+    accountId: uuid("account_id").notNull().references(() => wsAccounts.id, { onDelete: "cascade" }),
+    departmentId: uuid("department_id").references(() => departments.id, { onDelete: "set null" }),
+    amountMinor: kobo("amount_minor").notNull(),
+    note: text("note").notNull().default(""),
+    createdBy: uuid("created_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("ws_budgets_uq").on(t.year, t.accountId, t.departmentId)],
+);

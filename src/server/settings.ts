@@ -118,6 +118,10 @@ export const SETTING_SCHEMAS = {
     kingdomHub: z.boolean(),
     onlinePayments: z.boolean(),
   }),
+  /** Worksuite module switches (Developer switchboard). Switching a module off hides it and refuses its pages; its data is kept. */
+  worksuite: z.object({ hr: z.boolean(), payroll: z.boolean(), finance: z.boolean(), crm: z.boolean(), projects: z.boolean() }),
+  /** Days of leave a year by type (HRMS). */
+  leaveEntitlement: z.record(z.string(), z.number().int().min(0).max(365)),
   messages: z.object({
     enabled: z.boolean(),
     staffStaff: z.boolean(),
@@ -246,6 +250,8 @@ export const SETTING_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
     allowedWords: "",
     allowedDomains: "",
   },
+  worksuite: { hr: true, payroll: true, finance: true, crm: true, projects: true },
+  leaveEntitlement: { Annual: 21, Sick: 12, Maternity: 84, Paternity: 14, Compassionate: 5, Study: 10, Unpaid: 0 },
 };
 
 /**
